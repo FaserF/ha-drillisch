@@ -1,15 +1,16 @@
 {
   "domain": "drillisch",
   "name": "Drillisch Servicewelt",
-  "categories": [
-    "utilities"
-  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
   "connectivity": [
     "cloud"
+  ],
+  "dependencies": [
+    "frontend",
+    "http"
   ],
   "documentation": "https://faserf.github.io/ha-drillisch/",
   "iot_class": "cloud_polling",
