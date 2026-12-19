@@ -35,6 +35,7 @@ from .const import (
     CONF_BASE_URL,
     CONF_BRAND,
     CONF_ENABLE_PORTAL_PANEL,
+    CONF_NIGHT_PAUSE,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOTP_CODE,
     CONF_TOTP_SECRET,
@@ -367,6 +368,12 @@ class DrillischOptionsFlow(OptionsFlow):
                             unit_of_measurement="h",
                         )
                     ),
+                    vol.Required(
+                        CONF_NIGHT_PAUSE,
+                        default=bool(
+                            self.config_entry.options.get(CONF_NIGHT_PAUSE, True)
+                        ),
+                    ): bool,
                     vol.Required(
                         CONF_ENABLE_PORTAL_PANEL,
                         default=bool(

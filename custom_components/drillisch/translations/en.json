@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Connect to Drillisch Servicewelt",
-        "description": "Select your Drillisch Online GmbH brand and enter your Servicewelt credentials. For 2FA: leave the last field empty to enter a 6-digit app code on the next step, OR paste your Base32 TOTP secret (e.g. JBSWY3DPEHPK3PXP) for automatic unattended re-login. (A 6-digit code typed here is also accepted automatically.)",
+        "description": "Select your Drillisch Online GmbH brand and enter your Servicewelt credentials. For 2FA: the last field is the LONG setup key (Base32 seed, e.g. JBSWY3DPEHPK3PXP) used to generate 6-digit codes automatically for unattended re-login. Only have a 6-digit app code? Leave it blank to enter the code on the next step (typing a 6-digit code here also works automatically).",
         "data": {
           "brand": "Brand / Provider",
           "base_url": "Custom Servicewelt URL (only for 'Custom')",
           "username": "Username / Phone number",
           "password": "Password",
-          "totp_secret": "TOTP Secret for auto-login (Base32, optional — leave blank for 6-digit code)"
+          "totp_secret": "2FA Setup Key / Seed (Base32, NOT the 6-digit code — optional)"
         }
       },
       "2fa": {
@@ -59,7 +59,8 @@
       "init": {
         "title": "Drillisch Servicewelt Options",
         "data": {
-          "scan_interval_hours": "Polling interval (hours)",
+          "scan_interval_hours": "Polling interval (hours, default 4h with ±15m anti-ban jitter)",
+          "night_pause": "Pause automatic updates overnight (23:00–06:00, anti-ban protection)",
           "enable_portal_panel": "Show embedded Servicewelt sidebar panel (Ingress-style)"
         }
       }

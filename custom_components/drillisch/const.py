@@ -8,9 +8,14 @@ DOMAIN = "drillisch"
 DEFAULT_BRAND = "gmx_freephone"
 CUSTOM_BRAND = "custom"
 
-DEFAULT_SCAN_INTERVAL_HOURS = 3
+DEFAULT_SCAN_INTERVAL_HOURS = 4
 MIN_SCAN_INTERVAL_MINUTES = 30
 REQUEST_TIMEOUT_SECONDS = 30
+POLL_JITTER_SECONDS = 900  # ±15 min jitter so requests never look robotic
+MANUAL_REFRESH_COOLDOWN_SECONDS = 60
+NIGHT_PAUSE_START_HOUR = 23
+NIGHT_PAUSE_END_HOUR = 6
+MAX_BACKOFF_SECONDS = 6 * 3600  # 6 hours
 
 CONF_BRAND = "brand"
 CONF_BASE_URL = "base_url"
@@ -18,6 +23,7 @@ CONF_TOTP_SECRET = "totp_secret"
 CONF_TOTP_CODE = "totp_code"
 CONF_BACKUP_CODE = "backup_code"
 CONF_ENABLE_PORTAL_PANEL = "enable_portal_panel"
+CONF_NIGHT_PAUSE = "night_pause"
 CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
 
 LOGIN_PATH = "/public/login_check"

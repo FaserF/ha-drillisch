@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Mit Drillisch Servicewelt verbinden",
-        "description": "Wähle deine Drillisch Online GmbH Marke und gib deine Servicewelt-Zugangsdaten ein. Bei aktiver 2FA: Lasse das letzte Feld leer, um den 6-stelligen Code im nächsten Schritt einzugeben — ODER füge dein Base32-TOTP-Secret (z. B. JBSWY3DPEHPK3PXP) für automatischen Re-Login ein. (Ein hier eingetippter 6-stelliger Einmal-Code wird ebenfalls automatisch erkannt.)",
+        "description": "Wähle deine Drillisch Online GmbH Marke und gib deine Servicewelt-Zugangsdaten ein. Bei aktiver 2FA: Das letzte Feld ist der LANGE Einrichtungsschlüssel (Base32-Seed, z. B. JBSWY3DPEHPK3PXP), mit dem Home Assistant die 6-stelligen Codes selbst generiert (für automatischen Re-Login). Wenn du nur einen 6-stelligen Einmal-Code eingeben möchtest, lasse das Feld leer (dann folgt Schritt 2) – oder tippe den 6-stelligen Code direkt ein.",
         "data": {
           "brand": "Marke / Anbieter",
           "base_url": "Eigene Servicewelt-URL (nur für 'Custom')",
           "username": "Benutzername / Rufnummer",
           "password": "Passwort",
-          "totp_secret": "TOTP-Secret für Auto-Login (Base32, optional – für 6-stelligen Code leer lassen)"
+          "totp_secret": "2FA-Einrichtungsschlüssel / Seed (Base32, NICHT der 6-stellige Code – optional)"
         }
       },
       "2fa": {
@@ -59,7 +59,8 @@
       "init": {
         "title": "Drillisch Servicewelt Optionen",
         "data": {
-          "scan_interval_hours": "Abrufintervall (Stunden)",
+          "scan_interval_hours": "Abrufintervall (Stunden, Standard 4h mit ±15m Anti-Ban-Jitter)",
+          "night_pause": "Automatische Abrufe nachts pausieren (23:00–06:00, Anti-Ban-Schutz)",
           "enable_portal_panel": "Eingebettetes Servicewelt-Seitenpanel anzeigen (Ingress-Stil)"
         }
       }

@@ -1,9 +1,11 @@
-"""DataUpdateCoordinator for Drillisch Servicewelt."""
+"""DataUpdateCoordinator for Drillisch Servicewelt (with anti-ban protection)."""
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 import logging
-from datetime import timedelta
+import random
+import time
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -13,9 +15,17 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
     UpdateFailedUnreachable,
 )
+from homeassistant.util import dt as dt_util
 
 from .api import DrillischApiClient
-from .const import DOMAIN
+from .const import (
+    DOMAIN,
+    MANUAL_REFRESH_COOLDOWN_SECONDS,
+    MAX_BACKOFF_SECONDS,
+    NIGHT_PAUSE_END_HOUR,
+    NIGHT_PAUSE_START_HOUR,
+    POLL_JITTER_SECONDS,
+)
 from .exceptions import (
     DrillischAuthError,
     DrillischConnectionError,
@@ -27,10 +37,24 @@ from .models import DrillischContract
 _LOGGER = logging.getLogger(__name__)
 
 
+def is_night_quiet_window(now: datetime | None = None) -> bool:
+    """Return True if local time falls in the default night quiet window (23:00–06:00)."""
+    current = now if now is not None else dt_util.now()
+    hour = current.hour
+    return hour >= NIGHT_PAUSE_START_HOUR or hour < NIGHT_PAUSE_END_HOUR
+
+
+def compute_backoff_seconds(consecutive_failures: int) -> int:
+    """Compute exponential anti-ban backoff (15m, 30m, 60m, ... capped at 6h)."""
+    if consecutive_failures <= 0:
+        return 0
+    return min(900 * (2 ** (consecutive_failures - 1)), MAX_BACKOFF_SECONDS)
+
+
 class DrillischDataUpdateCoordinator(
     DataUpdateCoordinator[dict[str, DrillischContract]]
 ):
-    """Coordinator managing periodic polling of Drillisch Servicewelt contracts."""
+    """Coordinator managing smartphone-realistic, anti-ban polling of Servicewelt."""
 
     def __init__(
         self,
@@ -38,27 +62,88 @@ class DrillischDataUpdateCoordinator(
         config_entry: ConfigEntry,
         client: DrillischApiClient,
         scan_interval_hours: int,
+        *,
+        night_pause: bool = True,
     ) -> None:
+        self._base_interval_seconds = max(scan_interval_hours, 1) * 3600
+        self._night_pause = night_pause
+        self._consecutive_rate_limits = 0
+        self._backoff_until_monotonic = 0.0
+        self._last_manual_refresh_monotonic = 0.0
         super().__init__(
             hass,
             _LOGGER,
             name=f"{DOMAIN}_{config_entry.entry_id}",
             config_entry=config_entry,
-            update_interval=timedelta(hours=scan_interval_hours),
+            update_interval=timedelta(seconds=self._base_interval_seconds),
         )
         self.client = client
 
+    def _schedule_next_interval(self) -> None:
+        """Apply slight random jitter (±15 min) so polling never hits on the exact second."""
+        jitter = random.randint(-POLL_JITTER_SECONDS, POLL_JITTER_SECONDS)  # noqa: S311
+        next_seconds = max(1800, self._base_interval_seconds + jitter)
+        self.update_interval = timedelta(seconds=next_seconds)
+
+    async def async_manual_refresh(self) -> bool:
+        """Trigger a manual refresh respecting a 60s anti-ban cooldown."""
+        now_mono = time.monotonic()
+        elapsed = now_mono - self._last_manual_refresh_monotonic
+        if (
+            self._last_manual_refresh_monotonic > 0
+            and elapsed < MANUAL_REFRESH_COOLDOWN_SECONDS
+        ):
+            _LOGGER.debug(
+                "Ignoring manual refresh during anti-ban cooldown (%.0fs left)",
+                MANUAL_REFRESH_COOLDOWN_SECONDS - elapsed,
+            )
+            return False
+        self._last_manual_refresh_monotonic = now_mono
+        await self.async_request_refresh()
+        return True
+
     async def _async_update_data(self) -> dict[str, DrillischContract]:
-        """Fetch latest contract data from Servicewelt."""
+        """Fetch latest contract data with night slowdown and exponential backoff."""
+        now_mono = time.monotonic()
+
+        # Respect active anti-ban backoff window if we already have cached data
+        if now_mono < self._backoff_until_monotonic and self.data:
+            remaining = int(self._backoff_until_monotonic - now_mono)
+            _LOGGER.debug(
+                "Skipping poll due to active anti-ban backoff (%ds left)", remaining
+            )
+            return self.data
+
+        # Night slowdown (enabled by default, opt-out in options): reuse cached data overnight
+        if self._night_pause and self.data and is_night_quiet_window():
+            _LOGGER.debug(
+                "Night pause active (23:00–06:00); returning cached Servicewelt data"
+            )
+            self._schedule_next_interval()
+            return self.data
+
         try:
             account = await self.client.async_get_account()
         except DrillischAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DrillischConnectionError as err:
             raise UpdateFailedUnreachable(str(err)) from err
-        except (DrillischRateLimitError, DrillischParseError) as err:
+        except DrillischRateLimitError as err:
+            self._consecutive_rate_limits += 1
+            delay = compute_backoff_seconds(self._consecutive_rate_limits)
+            self._backoff_until_monotonic = time.monotonic() + delay
+            _LOGGER.warning(
+                "Drillisch rate limit detected; backing off for %d minutes",
+                delay // 60,
+            )
+            raise UpdateFailed(str(err)) from err
+        except DrillischParseError as err:
             raise UpdateFailed(str(err)) from err
 
         if not account.contracts:
             raise UpdateFailed("Servicewelt returned no active contracts")
+
+        self._consecutive_rate_limits = 0
+        self._backoff_until_monotonic = 0.0
+        self._schedule_next_interval()
         return account.contracts

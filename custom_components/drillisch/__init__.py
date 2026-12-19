@@ -12,6 +12,7 @@ from .const import (
     CONF_BASE_URL,
     CONF_BRAND,
     CONF_ENABLE_PORTAL_PANEL,
+    CONF_NIGHT_PAUSE,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOTP_SECRET,
     DEFAULT_BRAND,
@@ -50,8 +51,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
         totp_secret=entry.data.get(CONF_TOTP_SECRET) or None,
     )
 
+    night_pause = bool(entry.options.get(CONF_NIGHT_PAUSE, True))
     coordinator = DrillischDataUpdateCoordinator(
-        hass, entry, client, scan_interval_hours
+        hass,
+        entry,
+        client,
+        scan_interval_hours,
+        night_pause=night_pause,
     )
     await coordinator.async_config_entry_first_refresh()
 

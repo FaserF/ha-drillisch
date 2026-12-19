@@ -60,5 +60,5 @@ class DrillischRefreshButton(
         return build_device_info(self._entry, contract)
 
     async def async_press(self) -> None:
-        """Handle button press by refreshing coordinator data."""
-        await self.coordinator.async_request_refresh()
+        """Handle button press with anti-ban cooldown."""
+        await self.coordinator.async_manual_refresh()

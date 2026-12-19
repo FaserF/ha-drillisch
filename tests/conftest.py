@@ -66,5 +66,12 @@ def _install_ha_stubs() -> None:
     http = _mod("homeassistant.components.http")
     http.HomeAssistantView = type("HomeAssistantView", (), {})  # type: ignore[attr-defined]
 
+    util = _mod("homeassistant.util")
+    util.__path__ = []  # type: ignore[attr-defined]
+    dt_mod = _mod("homeassistant.util.dt")
+    import datetime as _dt
+
+    dt_mod.now = _dt.datetime.now  # type: ignore[attr-defined]
+
 
 _install_ha_stubs()
