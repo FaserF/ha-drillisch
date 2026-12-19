@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Drillisch Servicewelt",
+        "description": "Select your Drillisch Online GmbH brand and enter your Servicewelt credentials. Optionally provide your Base32 TOTP secret to enable automatic unattended 2FA re-login.",
+        "data": {
+          "brand": "Brand / Provider",
+          "base_url": "Custom Servicewelt URL (only for 'Custom')",
+          "username": "Username / Phone number",
+          "password": "Password",
+          "totp_secret": "TOTP Secret (Base32, optional)"
+        }
+      },
+      "2fa": {
+        "title": "Two-Factor Authentication",
+        "description": "Enter the 6-digit code from your authenticator app or an 8-character backup code.",
+        "data": {
+          "totp_code": "6-digit TOTP code",
+          "backup_code": "Backup code (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Drillisch Servicewelt",
+        "description": "Your Servicewelt credentials or 2FA session expired. Please enter your password (and optionally update your TOTP secret).",
+        "data": {
+          "password": "Password",
+          "totp_secret": "TOTP Secret (Base32, optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Drillisch Servicewelt",
+        "description": "Update your Drillisch brand, URL, credentials, or TOTP secret.",
+        "data": {
+          "brand": "Brand / Provider",
+          "base_url": "Custom Servicewelt URL (only for 'Custom')",
+          "username": "Username / Phone number",
+          "password": "Password",
+          "totp_secret": "TOTP Secret (Base32, optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Servicewelt portal.",
+      "invalid_auth": "Invalid username or password.",
+      "invalid_2fa_code": "Invalid two-factor authentication code.",
+      "invalid_base_url": "Custom URL must start with http:// or https://.",
+      "invalid_totp_secret": "Invalid Base32 TOTP secret.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This Servicewelt account is already configured.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Configuration updated successfully."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Drillisch Servicewelt Options",
+        "data": {
+          "scan_interval_hours": "Polling interval (hours)",
+          "enable_portal_panel": "Show embedded Servicewelt sidebar panel (Ingress-style)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "data_remaining": { "name": "Data remaining" },
+      "data_used": { "name": "Data used" },
+      "data_total": { "name": "Data allowance" },
+      "data_usage_percent": { "name": "Data usage" },
+      "contract_start": { "name": "Contract start" },
+      "contract_end": { "name": "Contract end" },
+      "contract_status": { "name": "Contract status" },
+      "billing_cycle_days_remaining": { "name": "Billing cycle days remaining" },
+      "monthly_cost": { "name": "Monthly tariff cost" },
+      "extra_costs": { "name": "Extra costs" }
+    },
+    "button": {
+      "refresh": { "name": "Refresh" }
+    }
+  }
+}

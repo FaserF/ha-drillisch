@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Drillisch Servicewelt verbinden",
+        "description": "Wähle deine Drillisch Online GmbH Marke und gib deine Servicewelt-Zugangsdaten ein. Optional kannst du dein Base32-TOTP-Secret für automatischen unbeaufsichtigten 2FA-Re-Login hinterlegen.",
+        "data": {
+          "brand": "Marke / Anbieter",
+          "base_url": "Eigene Servicewelt-URL (nur für 'Custom')",
+          "username": "Benutzername / Rufnummer",
+          "password": "Passwort",
+          "totp_secret": "TOTP-Secret (Base32, optional)"
+        }
+      },
+      "2fa": {
+        "title": "Zwei-Faktor-Authentifizierung",
+        "description": "Gib den 6-stelligen Code aus deiner Authenticator-App oder einen 8-stelligen Einmal-Code ein.",
+        "data": {
+          "totp_code": "6-stelliger TOTP-Code",
+          "backup_code": "Einmal-Code (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Drillisch Servicewelt erneut anmelden",
+        "description": "Deine Zugangsdaten oder 2FA-Sitzung sind abgelaufen. Bitte gib dein Passwort ein (und aktualisiere optional dein TOTP-Secret).",
+        "data": {
+          "password": "Passwort",
+          "totp_secret": "TOTP-Secret (Base32, optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Drillisch Servicewelt neu konfigurieren",
+        "description": "Aktualisiere Marke, URL, Zugangsdaten oder TOTP-Secret.",
+        "data": {
+          "brand": "Marke / Anbieter",
+          "base_url": "Eigene Servicewelt-URL (nur für 'Custom')",
+          "username": "Benutzername / Rufnummer",
+          "password": "Passwort",
+          "totp_secret": "TOTP-Secret (Base32, optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zum Servicewelt-Portal fehlgeschlagen.",
+      "invalid_auth": "Ungültiger Benutzername oder Passwort.",
+      "invalid_2fa_code": "Ungültiger Zwei-Faktor-Code.",
+      "invalid_base_url": "Eigene URL muss mit http:// oder https:// beginnen.",
+      "invalid_totp_secret": "Ungültiges Base32-TOTP-Secret.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Dieses Servicewelt-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
+      "reconfigure_successful": "Konfiguration erfolgreich aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Drillisch Servicewelt Optionen",
+        "data": {
+          "scan_interval_hours": "Abrufintervall (Stunden)",
+          "enable_portal_panel": "Eingebettetes Servicewelt-Seitenpanel anzeigen (Ingress-Stil)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "data_remaining": { "name": "Verbleibendes Datenvolumen" },
+      "data_used": { "name": "Verbrauchtes Datenvolumen" },
+      "data_total": { "name": "Gesamtes Datenvolumen" },
+      "data_usage_percent": { "name": "Datenverbrauch" },
+      "contract_start": { "name": "Vertragsbeginn" },
+      "contract_end": { "name": "Vertragsende" },
+      "contract_status": { "name": "Vertragsstatus" },
+      "billing_cycle_days_remaining": { "name": "Verbleibende Tage im Zeitraum" },
+      "monthly_cost": { "name": "Monatliche Grundgebühr" },
+      "extra_costs": { "name": "Zusatzkosten" }
+    },
+    "button": {
+      "refresh": { "name": "Aktualisieren" }
+    }
+  }
+}

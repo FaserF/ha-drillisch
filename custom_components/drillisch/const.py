@@ -1,3 +1,124 @@
-"""Constants for drillisch."""
+"""Constants for the Drillisch Servicewelt integration."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
 
 DOMAIN = "drillisch"
+DEFAULT_BRAND = "gmx_freephone"
+CUSTOM_BRAND = "custom"
+
+DEFAULT_SCAN_INTERVAL_HOURS = 3
+MIN_SCAN_INTERVAL_MINUTES = 30
+REQUEST_TIMEOUT_SECONDS = 30
+
+CONF_BRAND = "brand"
+CONF_BASE_URL = "base_url"
+CONF_TOTP_SECRET = "totp_secret"
+CONF_TOTP_CODE = "totp_code"
+CONF_BACKUP_CODE = "backup_code"
+CONF_ENABLE_PORTAL_PANEL = "enable_portal_panel"
+CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
+
+LOGIN_PATH = "/public/login_check"
+TWO_FA_PATH = "/login/2fa"
+TWO_FA_CHECK_PATH = "/login/2fa_check"
+START_PATH = "/start"
+MY_DATA_PATH = "/myData/overview"
+MY_TARIFF_PATH = "/mytariff/overview"
+TARIFF_INFO_PATH = "/mytariff/tariff/showTariffInfo"
+DATA_USAGE_PATH = "/mytariff/invoice/showGprsDataUsage"
+COST_CONTROL_PATH = "/mytariff/costControl"
+SERVICES_PATH = "/services/overview"
+APP_MAIN_DATA_PATH = "/rest/get-app-main-data"
+
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Linux; Android 15; Pixel 10 Pro) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Mobile Safari/537.36"
+)
+APP_USER_AGENT_HEADER = "X-App-User-Agent"
+APP_USER_AGENT_VALUE = "ServiceWorldAndroid/1.0"
+
+PORTAL_PROXY_URL_PREFIX = "/api/drillisch/portal"
+PANEL_URL_PATH = "drillisch-servicewelt"
+PANEL_TITLE = "Servicewelt"
+PANEL_ICON = "mdi:cellphone-cog"
+
+
+@dataclass(frozen=True, slots=True)
+class DrillischBrand:
+    """Metadata for a Drillisch Online GmbH Servicewelt brand."""
+
+    slug: str
+    name: str
+    base_url: str
+
+
+DRILLISCH_BRANDS: dict[str, DrillischBrand] = {
+    "gmx_freephone": DrillischBrand(
+        slug="gmx_freephone",
+        name="GMX FreePhone",
+        base_url="https://service.freephone.gmx.net/",
+    ),
+    "sim_de": DrillischBrand(
+        slug="sim_de",
+        name="sim.de",
+        base_url="https://service.sim.de/",
+    ),
+    "handyvertrag_de": DrillischBrand(
+        slug="handyvertrag_de",
+        name="handyvertrag.de",
+        base_url="https://service.handyvertrag.de/",
+    ),
+    "winsim": DrillischBrand(
+        slug="winsim",
+        name="winSIM",
+        base_url="https://service.winsim.de/",
+    ),
+    "premiumsim": DrillischBrand(
+        slug="premiumsim",
+        name="PremiumSIM",
+        base_url="https://service.premiumsim.de/",
+    ),
+    "smartmobil": DrillischBrand(
+        slug="smartmobil",
+        name="smartmobil.de",
+        base_url="https://service.smartmobil.de/",
+    ),
+    "maxxim": DrillischBrand(
+        slug="maxxim",
+        name="maXXim",
+        base_url="https://service.maxxim.de/",
+    ),
+    "sim24": DrillischBrand(
+        slug="sim24",
+        name="sim24",
+        base_url="https://service.sim24.de/",
+    ),
+    "blacksim": DrillischBrand(
+        slug="blacksim",
+        name="blacksim",
+        base_url="https://service.blacksim.de/",
+    ),
+    "cybersim": DrillischBrand(
+        slug="cybersim",
+        name="cyberSIM",
+        base_url="https://service.cybersim.de/",
+    ),
+    "simplytel": DrillischBrand(
+        slug="simplytel",
+        name="simplytel",
+        base_url="https://service.simplytel.de/",
+    ),
+    "yourfone": DrillischBrand(
+        slug="yourfone",
+        name="yourfone",
+        base_url="https://service.yourfone.de/",
+    ),
+    "deutschlandsim": DrillischBrand(
+        slug="deutschlandsim",
+        name="DeutschlandSIM",
+        base_url="https://service.deutschlandsim.de/",
+    ),
+}

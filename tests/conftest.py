@@ -1,0 +1,70 @@
+"""Pytest configuration providing lightweight Home Assistant stubs when HA is absent."""
+
+from __future__ import annotations
+
+import sys
+import types
+
+
+def _install_ha_stubs() -> None:
+    if "homeassistant" in sys.modules:
+        return
+    try:
+        import homeassistant  # noqa: F401
+    except ModuleNotFoundError:
+        pass
+    else:
+        return
+
+    def _mod(name: str) -> types.ModuleType:
+        m = types.ModuleType(name)
+        sys.modules[name] = m
+        return m
+
+    ha = _mod("homeassistant")
+    ha.__path__ = []  # type: ignore[attr-defined]
+
+    exc = _mod("homeassistant.exceptions")
+    exc.HomeAssistantError = Exception  # type: ignore[attr-defined]
+    exc.ConfigEntryAuthFailed = Exception  # type: ignore[attr-defined]
+
+    ce = _mod("homeassistant.config_entries")
+    ce.ConfigEntry = type(
+        "ConfigEntry", (), {"__class_getitem__": classmethod(lambda cls, x: cls)}
+    )  # type: ignore[attr-defined]
+
+    const = _mod("homeassistant.const")
+    const.CONF_PASSWORD = "password"  # type: ignore[attr-defined]
+    const.CONF_USERNAME = "username"  # type: ignore[attr-defined]
+    const.PERCENTAGE = "%"  # type: ignore[attr-defined]
+    const.Platform = types.SimpleNamespace(SENSOR="sensor", BUTTON="button")  # type: ignore[attr-defined]
+
+    core = _mod("homeassistant.core")
+    core.HomeAssistant = object  # type: ignore[attr-defined]
+
+    helpers = _mod("homeassistant.helpers")
+    helpers.__path__ = []  # type: ignore[attr-defined]
+    aio = _mod("homeassistant.helpers.aiohttp_client")
+    aio.async_get_clientsession = lambda hass: None  # type: ignore[attr-defined]
+
+    uc = _mod("homeassistant.helpers.update_coordinator")
+    uc.DataUpdateCoordinator = type(  # type: ignore[attr-defined]
+        "DataUpdateCoordinator",
+        (),
+        {"__class_getitem__": classmethod(lambda cls, x: cls)},
+    )
+    uc.UpdateFailed = Exception  # type: ignore[attr-defined]
+    uc.UpdateFailedUnreachable = Exception  # type: ignore[attr-defined]
+
+    comp = _mod("homeassistant.components")
+    comp.__path__ = []  # type: ignore[attr-defined]
+
+    fe = _mod("homeassistant.components.frontend")
+    fe.async_register_built_in_panel = lambda *a, **kw: None  # type: ignore[attr-defined]
+    fe.async_remove_panel = lambda *a, **kw: None  # type: ignore[attr-defined]
+
+    http = _mod("homeassistant.components.http")
+    http.HomeAssistantView = type("HomeAssistantView", (), {})  # type: ignore[attr-defined]
+
+
+_install_ha_stubs()

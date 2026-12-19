@@ -1,14 +1,78 @@
-"""The ha-drillisch integration."""
+"""The Drillisch Servicewelt Home Assistant integration."""
 
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .api import DrillischApiClient
+from .const import (
+    CONF_BASE_URL,
+    CONF_BRAND,
+    CONF_ENABLE_PORTAL_PANEL,
+    CONF_SCAN_INTERVAL_HOURS,
+    CONF_TOTP_SECRET,
+    DEFAULT_BRAND,
+    DEFAULT_SCAN_INTERVAL_HOURS,
+    DRILLISCH_BRANDS,
+)
+from .coordinator import DrillischDataUpdateCoordinator
+from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
+
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
+
+type DrillischConfigEntry = ConfigEntry[DrillischDataUpdateCoordinator]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) -> bool:
+    """Set up Drillisch Servicewelt from a config entry."""
+    brand = str(entry.data.get(CONF_BRAND, DEFAULT_BRAND))
+    base_url = str(
+        entry.data.get(CONF_BASE_URL)
+        or (
+            DRILLISCH_BRANDS[brand].base_url
+            if brand in DRILLISCH_BRANDS
+            else DRILLISCH_BRANDS[DEFAULT_BRAND].base_url
+        )
+    )
+    scan_interval_hours = int(
+        entry.options.get(CONF_SCAN_INTERVAL_HOURS, DEFAULT_SCAN_INTERVAL_HOURS)
+    )
+    session = async_get_clientsession(hass)
+    client = DrillischApiClient(
+        brand_slug=brand,
+        base_url=base_url,
+        username=str(entry.data[CONF_USERNAME]),
+        password=str(entry.data[CONF_PASSWORD]),
+        session=session,
+        totp_secret=entry.data.get(CONF_TOTP_SECRET) or None,
+    )
+
+    coordinator = DrillischDataUpdateCoordinator(
+        hass, entry, client, scan_interval_hours
+    )
+    await coordinator.async_config_entry_first_refresh()
+
+    entry.runtime_data = coordinator
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    if entry.options.get(CONF_ENABLE_PORTAL_PANEL, False):
+        async_register_portal_panel(hass, entry)
+
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    return True
+async def _async_options_updated(
+    hass: HomeAssistant, entry: DrillischConfigEntry
+) -> None:
+    """Reload the entry when options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: DrillischConfigEntry) -> bool:
+    """Unload a Drillisch Servicewelt config entry."""
+    async_remove_portal_panel(hass, entry)
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
