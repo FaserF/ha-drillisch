@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import logging
 import random
 import time
+from datetime import datetime, timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -81,7 +81,7 @@ class DrillischDataUpdateCoordinator(
 
     def _schedule_next_interval(self) -> None:
         """Apply slight random jitter (±15 min) so polling never hits on the exact second."""
-        jitter = random.randint(-POLL_JITTER_SECONDS, POLL_JITTER_SECONDS)  # noqa: S311
+        jitter = random.randint(-POLL_JITTER_SECONDS, POLL_JITTER_SECONDS)
         next_seconds = max(1800, self._base_interval_seconds + jitter)
         self.update_interval = timedelta(seconds=next_seconds)
 
