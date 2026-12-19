@@ -38,6 +38,13 @@
           "password": "Password",
           "totp_secret": "TOTP Secret (Base32, optional)"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
@@ -46,12 +53,16 @@
       "invalid_2fa_code": "Invalid two-factor authentication code.",
       "invalid_base_url": "Custom URL must start with http:// or https://.",
       "invalid_totp_secret": "Invalid Base32 TOTP secret.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This Servicewelt account is already configured.",
       "reauth_successful": "Re-authentication succeeded.",
       "reconfigure_successful": "Configuration updated successfully."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
@@ -67,19 +78,41 @@
   },
   "entity": {
     "sensor": {
-      "data_remaining": { "name": "Data remaining" },
-      "data_used": { "name": "Data used" },
-      "data_total": { "name": "Data allowance" },
-      "data_usage_percent": { "name": "Data usage" },
-      "contract_start": { "name": "Contract start" },
-      "contract_end": { "name": "Contract end" },
-      "contract_status": { "name": "Contract status" },
-      "billing_cycle_days_remaining": { "name": "Billing cycle days remaining" },
-      "monthly_cost": { "name": "Monthly tariff cost" },
-      "extra_costs": { "name": "Extra costs" }
+      "data_remaining": {
+        "name": "Data remaining"
+      },
+      "data_used": {
+        "name": "Data used"
+      },
+      "data_total": {
+        "name": "Data allowance"
+      },
+      "data_usage_percent": {
+        "name": "Data usage"
+      },
+      "contract_start": {
+        "name": "Contract start"
+      },
+      "contract_end": {
+        "name": "Contract end"
+      },
+      "contract_status": {
+        "name": "Contract status"
+      },
+      "billing_cycle_days_remaining": {
+        "name": "Billing cycle days remaining"
+      },
+      "monthly_cost": {
+        "name": "Monthly tariff cost"
+      },
+      "extra_costs": {
+        "name": "Extra costs"
+      }
     },
     "button": {
-      "refresh": { "name": "Refresh" }
+      "refresh": {
+        "name": "Refresh"
+      }
     }
   }
 }

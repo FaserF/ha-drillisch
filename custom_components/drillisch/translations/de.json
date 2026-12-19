@@ -38,6 +38,13 @@
           "password": "Passwort",
           "totp_secret": "TOTP-Secret (Base32, optional)"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
@@ -46,12 +53,16 @@
       "invalid_2fa_code": "Ungültiger Zwei-Faktor-Code.",
       "invalid_base_url": "Eigene URL muss mit http:// oder https:// beginnen.",
       "invalid_totp_secret": "Ungültiges Base32-TOTP-Secret.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
     },
     "abort": {
       "already_configured": "Dieses Servicewelt-Konto ist bereits eingerichtet.",
       "reauth_successful": "Erneute Anmeldung erfolgreich.",
       "reconfigure_successful": "Konfiguration erfolgreich aktualisiert."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {
@@ -67,19 +78,41 @@
   },
   "entity": {
     "sensor": {
-      "data_remaining": { "name": "Verbleibendes Datenvolumen" },
-      "data_used": { "name": "Verbrauchtes Datenvolumen" },
-      "data_total": { "name": "Gesamtes Datenvolumen" },
-      "data_usage_percent": { "name": "Datenverbrauch" },
-      "contract_start": { "name": "Vertragsbeginn" },
-      "contract_end": { "name": "Vertragsende" },
-      "contract_status": { "name": "Vertragsstatus" },
-      "billing_cycle_days_remaining": { "name": "Verbleibende Tage im Zeitraum" },
-      "monthly_cost": { "name": "Monatliche Grundgebühr" },
-      "extra_costs": { "name": "Zusatzkosten" }
+      "data_remaining": {
+        "name": "Verbleibendes Datenvolumen"
+      },
+      "data_used": {
+        "name": "Verbrauchtes Datenvolumen"
+      },
+      "data_total": {
+        "name": "Gesamtes Datenvolumen"
+      },
+      "data_usage_percent": {
+        "name": "Datenverbrauch"
+      },
+      "contract_start": {
+        "name": "Vertragsbeginn"
+      },
+      "contract_end": {
+        "name": "Vertragsende"
+      },
+      "contract_status": {
+        "name": "Vertragsstatus"
+      },
+      "billing_cycle_days_remaining": {
+        "name": "Verbleibende Tage im Zeitraum"
+      },
+      "monthly_cost": {
+        "name": "Monatliche Grundgebühr"
+      },
+      "extra_costs": {
+        "name": "Zusatzkosten"
+      }
     },
     "button": {
-      "refresh": { "name": "Aktualisieren" }
+      "refresh": {
+        "name": "Aktualisieren"
+      }
     }
   }
 }

@@ -31,6 +31,8 @@ ha-drillisch repository.
 ## 📖 Documentation & Guides
 
 > Browse the interactive documentation UI at **[https://faserf.github.io/ha-drillisch/](https://faserf.github.io/ha-drillisch/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+
+[🛡️ Security](https://faserf.github.io/ha-drillisch/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
