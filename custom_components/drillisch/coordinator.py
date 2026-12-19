@@ -19,14 +19,20 @@ from homeassistant.util import dt as dt_util
 
 from .api import DrillischApiClient
 from .const import (
+    ACCOUNT_BALANCE_PATH,
+    COST_CONTROL_PATH,
+    DATA_USAGE_PATH,
     DEFAULT_EXTENDED_POLL_DAYS,
     DOMAIN,
+    INVOICES_PATH,
     MANUAL_REFRESH_COOLDOWN_SECONDS,
     MAX_BACKOFF_SECONDS,
     NIGHT_PAUSE_END_HOUR,
     NIGHT_PAUSE_START_HOUR,
+    PIN_PUK_PATH,
     POLL_JITTER_SECONDS,
     START_PATH,
+    TARIFF_INFO_PATH,
 )
 from .exceptions import (
     DrillischAuthError,
@@ -35,7 +41,16 @@ from .exceptions import (
     DrillischRateLimitError,
 )
 from .models import DrillischContract
-from .parser import parse_start_page
+from .parser import (
+    merge_contract_details,
+    parse_account_balance_page,
+    parse_cost_control_page,
+    parse_data_usage_page,
+    parse_invoices_page,
+    parse_pin_puk_page,
+    parse_start_page,
+    parse_tariff_info_page,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -118,10 +133,61 @@ class DrillischDataUpdateCoordinator(
                 return False
             if parsed:
                 merged = dict(self.data) if self.data else {}
-                merged.update(parsed)
+                for cid, new_contract in parsed.items():
+                    if cid in merged:
+                        existing = merged[cid]
+                        # Preserve Tier-2 extended fields already cached
+                        for fld in (
+                            "data_used_last_month_mb",
+                            "extra_costs_eur",
+                            "last_period_extra_costs_eur",
+                            "account_balance_eur",
+                            "last_invoice_date",
+                            "last_invoice_pdf_path",
+                            "network",
+                            "billing_type",
+                            "min_contract_term",
+                            "notice_period",
+                            "customer_number",
+                            "sim_role",
+                            "sim_type",
+                            "sim_number",
+                            "esim_status",
+                            "pin1",
+                            "puk1",
+                            "pin2",
+                            "puk2",
+                        ):
+                            val = getattr(existing, fld)
+                            if val is not None and getattr(new_contract, fld) is None:
+                                setattr(new_contract, fld, val)
+                    merged[cid] = new_contract
                 self.async_set_updated_data(merged)
                 return True
-        return False
+            return False
+
+        subpage_parsers = {
+            COST_CONTROL_PATH: parse_cost_control_page,
+            TARIFF_INFO_PATH: parse_tariff_info_page,
+            DATA_USAGE_PATH: parse_data_usage_page,
+            INVOICES_PATH: parse_invoices_page,
+            ACCOUNT_BALANCE_PATH: parse_account_balance_page,
+            PIN_PUK_PATH: parse_pin_puk_page,
+        }
+        parser_fn = subpage_parsers.get(normalized)
+        if parser_fn is None or not self.data:
+            return False
+        try:
+            details = parser_fn(html)
+        except DrillischParseError:
+            return False
+        if not details:
+            return False
+        merged = dict(self.data)
+        target = next(iter(merged.values()))
+        merge_contract_details(target, details)
+        self.async_set_updated_data(merged)
+        return True
 
     def _schedule_next_interval(self) -> None:
         """Apply slight random jitter (±15 min) so polling never hits on the exact second."""
@@ -166,8 +232,11 @@ class DrillischDataUpdateCoordinator(
             self._schedule_next_interval()
             return self.data
 
+        include_extended = self.is_extended_poll_due()
         try:
-            account = await self.client.async_get_account()
+            account = await self.client.async_get_account(
+                include_extended=include_extended
+            )
         except DrillischAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
         except DrillischConnectionError as err:
@@ -186,6 +255,38 @@ class DrillischDataUpdateCoordinator(
 
         if not account.contracts:
             raise UpdateFailed("Servicewelt returned no active contracts")
+
+        if include_extended:
+            self._last_extended_poll_monotonic = time.monotonic()
+        elif self.data:
+            # Preserve previously fetched Tier-2 fields during Tier-1-only polls
+            for cid, new_contract in account.contracts.items():
+                if cid in self.data:
+                    existing = self.data[cid]
+                    for fld in (
+                        "data_used_last_month_mb",
+                        "extra_costs_eur",
+                        "last_period_extra_costs_eur",
+                        "account_balance_eur",
+                        "last_invoice_date",
+                        "last_invoice_pdf_path",
+                        "network",
+                        "billing_type",
+                        "min_contract_term",
+                        "notice_period",
+                        "customer_number",
+                        "sim_role",
+                        "sim_type",
+                        "sim_number",
+                        "esim_status",
+                        "pin1",
+                        "puk1",
+                        "pin2",
+                        "puk2",
+                    ):
+                        val = getattr(existing, fld)
+                        if val is not None and getattr(new_contract, fld) is None:
+                            setattr(new_contract, fld, val)
 
         self._consecutive_rate_limits = 0
         self._backoff_until_monotonic = 0.0

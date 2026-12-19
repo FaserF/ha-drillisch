@@ -259,3 +259,130 @@ def parse_start_page(html: str) -> dict[str, DrillischContract]:
         days_till_cancellation=days_till_cancellation,
     )
     return {contract.contract_id: contract}
+
+
+def _extract_div_rows(html: str) -> list[list[str]]:
+    """Extract normalized text cells from Drillisch bootstrap-like <div class='row'> blocks."""
+    soup = BeautifulSoup(html, "html.parser")
+    rows: list[list[str]] = []
+    for row in soup.select("div.row"):
+        cols = [
+            " ".join(col.get_text(" ", strip=True).split())
+            for col in row.find_all("div", recursive=False)
+        ]
+        if len(cols) >= 2:
+            rows.append(cols)
+    return rows
+
+
+def parse_cost_control_page(html: str) -> dict[str, float]:
+    """Parse /mytariff/costControl for current & previous period usage costs (Brutto EUR)."""
+    result: dict[str, float] = {}
+    extra_values: list[float] = []
+    for cols in _extract_div_rows(html):
+        label = cols[0].lower()
+        if "nutzungsentgelte gesamt" in label and len(cols) >= 4:
+            brutto = parse_eur_amount(cols[3])
+            if brutto is not None:
+                extra_values.append(brutto)
+    if extra_values:
+        result["extra_costs_eur"] = extra_values[0]
+    if len(extra_values) >= 2:
+        result["last_period_extra_costs_eur"] = extra_values[1]
+    return result
+
+
+def parse_tariff_info_page(html: str) -> dict[str, str]:
+    """Parse /mytariff/tariff/showTariffInfo for verified tariff metadata."""
+    mapping = {
+        "mobilfunknetz": "network",
+        "kundennummer": "customer_number",
+        "abrechnungsart": "billing_type",
+        "mindestvertragslaufzeit": "min_contract_term",
+        "kündigungsfrist": "notice_period",
+    }
+    result: dict[str, str] = {}
+    for cols in _extract_div_rows(html):
+        key = mapping.get(cols[0].lower().rstrip(":"))
+        if key and cols[1]:
+            result[key] = cols[1]
+    return result
+
+
+def parse_data_usage_page(html: str) -> dict[str, float]:
+    """Parse /mytariff/invoice/showGprsDataUsage for previous month data usage."""
+    soup = BeautifulSoup(html, "html.parser")
+    blocks = soup.select(".e-data_usage_graph-info-numbers")
+    result: dict[str, float] = {}
+    if len(blocks) >= 2:
+        last_month_mb = parse_data_size_mb(blocks[1].get_text(" ", strip=True))
+        if last_month_mb is not None:
+            result["data_used_last_month_mb"] = last_month_mb
+    return result
+
+
+def parse_invoices_page(html: str) -> dict[str, date | str]:
+    """Parse /mytariff/invoice/showAll for latest invoice date and PDF path."""
+    soup = BeautifulSoup(html, "html.parser")
+    result: dict[str, date | str] = {}
+    for a in soup.find_all("a", href=True):
+        href = str(a["href"])
+        if href.startswith("/mytariff/invoice/showPDF/"):
+            result["last_invoice_pdf_path"] = href
+            break
+    date_match = re.search(r"Rechnung vom\s+(\d{2}\.\d{2}\.\d{4})", html)
+    if date_match:
+        parsed_date = parse_date(date_match.group(1))
+        if parsed_date is not None:
+            result["last_invoice_date"] = parsed_date
+    return result
+
+
+def parse_account_balance_page(html: str) -> dict[str, float]:
+    """Parse /mytariff/account/balance for current customer account balance."""
+    if "ausgeglichen" in html.lower():
+        return {"account_balance_eur": 0.0}
+    soup = BeautifulSoup(html, "html.parser")
+    main = soup.select_one("main, #content, .l-content, .content") or soup.body
+    if main is None:
+        return {}
+    amount = parse_eur_amount(main.get_text(" ", strip=True))
+    if amount is not None:
+        return {"account_balance_eur": amount}
+    return {}
+
+
+def parse_pin_puk_page(html: str) -> dict[str, str]:
+    """Parse /myData/showPinPuk for SIM metadata and PIN/PUK diagnostic values."""
+    result: dict[str, str] = {}
+    for cols in _extract_div_rows(html):
+        label = cols[0].lower()
+        val = cols[1].strip()
+        if not val:
+            continue
+        if label.startswith("sim:"):
+            result["sim_role"] = val
+        elif label.startswith("sim-typ:"):
+            result["sim_type"] = val
+        elif label.startswith("sim-nummer:"):
+            result["sim_number"] = val
+        elif label.startswith("esim-status:"):
+            result["esim_status"] = val
+        elif label.startswith("pin1:"):
+            result["pin1"] = val
+        elif label.startswith("puk1"):
+            result["puk1"] = val
+        elif label.startswith("pin2:"):
+            result["pin2"] = val
+        elif label.startswith("puk2"):
+            result["puk2"] = val
+    return result
+
+
+def merge_contract_details(
+    contract: DrillischContract, details: dict[str, object]
+) -> None:
+    """Apply parsed subpage fields onto an existing DrillischContract instance."""
+    for field_name, value in details.items():
+        if value is not None and hasattr(contract, field_name):
+            setattr(contract, field_name, value)

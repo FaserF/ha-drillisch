@@ -37,6 +37,9 @@ def _install_ha_stubs() -> None:
     const.CONF_PASSWORD = "password"  # type: ignore[attr-defined]
     const.CONF_USERNAME = "username"  # type: ignore[attr-defined]
     const.PERCENTAGE = "%"  # type: ignore[attr-defined]
+    const.EntityCategory = types.SimpleNamespace(  # type: ignore[attr-defined]
+        CONFIG="config", DIAGNOSTIC="diagnostic"
+    )
     const.UnitOfInformation = types.SimpleNamespace(  # type: ignore[attr-defined]
         MEGABYTES="MB", GIGABYTES="GB"
     )
@@ -101,6 +104,8 @@ def _install_ha_stubs() -> None:
         state_class: str | None = None
         native_unit_of_measurement: str | None = None
         suggested_display_precision: int | None = None
+        entity_category: str | None = None
+        entity_registry_enabled_default: bool = True
         icon: str | None = None
 
     sensor.SensorEntityDescription = _SensorEntityDescription  # type: ignore[attr-defined]

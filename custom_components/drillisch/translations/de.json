@@ -78,7 +78,15 @@
       "contract": { "name": "Vertrag" },
       "billing_cycle_days_remaining": { "name": "Verbleibende Tage im Zeitraum" },
       "monthly_cost": { "name": "Monatliche Grundgebühr" },
-      "extra_costs": { "name": "Zusatzkosten" }
+      "extra_costs": { "name": "Nutzungsentgelte" },
+      "account_balance": { "name": "Kundenkonto-Saldo" },
+      "data_used_last_month": { "name": "Datenverbrauch letzter Monat" },
+      "last_invoice": { "name": "Letzte Rechnung" },
+      "sim_type": { "name": "SIM-Typ" },
+      "pin1": { "name": "PIN1" },
+      "puk1": { "name": "PUK1" },
+      "pin2": { "name": "PIN2" },
+      "puk2": { "name": "PUK2" }
     },
     "binary_sensor": {
       "is_throttled": { "name": "Daten gedrosselt" },

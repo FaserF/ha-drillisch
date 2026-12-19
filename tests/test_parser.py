@@ -97,3 +97,90 @@ def test_parse_start_page_raises_on_login_html() -> None:
 def test_parse_start_page_raises_on_unexpected_html() -> None:
     with pytest.raises(DrillischParseError, match="fast bar"):
         parse_start_page("<html><body><h1>Changed layout</h1></body></html>")
+
+
+def test_parse_cost_control_page() -> None:
+    from custom_components.drillisch.parser import parse_cost_control_page
+
+    html = (
+        '<div class="row"><div>Nutzungsentgelte Gesamt:</div>'
+        "<div>0,00 €</div><div>0,00 €</div><div>1,25 €</div></div>"
+        '<div class="row"><div>Nutzungsentgelte Gesamt:</div>'
+        "<div>0,00 €</div><div>0,00 €</div><div>3,50 €</div></div>"
+    )
+    assert parse_cost_control_page(html) == {
+        "extra_costs_eur": 1.25,
+        "last_period_extra_costs_eur": 3.5,
+    }
+
+
+def test_parse_tariff_info_page() -> None:
+    from custom_components.drillisch.parser import parse_tariff_info_page
+
+    html = (
+        '<div class="row"><div>Mobilfunknetz</div><div>1&amp;1 5G Netz</div></div>'
+        '<div class="row"><div>Abrechnungsart</div><div>Postpaid - Monatliche Rechnung</div></div>'
+        '<div class="row"><div>Mindestvertragslaufzeit</div><div>keine</div></div>'
+        '<div class="row"><div>Kündigungsfrist</div><div>7 Tage</div></div>'
+        '<div class="row"><div>Kundennummer</div><div>D0000000</div></div>'
+    )
+    assert parse_tariff_info_page(html) == {
+        "network": "1&1 5G Netz",
+        "billing_type": "Postpaid - Monatliche Rechnung",
+        "min_contract_term": "keine",
+        "notice_period": "7 Tage",
+        "customer_number": "D0000000",
+    }
+
+
+def test_parse_data_usage_page() -> None:
+    from custom_components.drillisch.parser import parse_data_usage_page
+
+    html = (
+        '<div class="e-data_usage_graph-info-numbers">431,01 MB von 3,00 GB</div>'
+        '<div class="e-data_usage_graph-info-numbers">2,65 GB von 3,00 GB</div>'
+    )
+    assert parse_data_usage_page(html) == {"data_used_last_month_mb": 2713.6}
+
+
+def test_parse_invoices_page() -> None:
+    from custom_components.drillisch.parser import parse_invoices_page
+
+    html = (
+        "<div>Rechnung vom 31.12.2024</div>"
+        '<a href="/mytariff/invoice/showPDF/999999">Rechnung</a>'
+    )
+    assert parse_invoices_page(html) == {
+        "last_invoice_date": date(2024, 12, 31),
+        "last_invoice_pdf_path": "/mytariff/invoice/showPDF/999999",
+    }
+
+
+def test_parse_account_balance_page() -> None:
+    from custom_components.drillisch.parser import parse_account_balance_page
+
+    assert parse_account_balance_page("<p>Ihr Kundenkonto ist ausgeglichen.</p>") == {
+        "account_balance_eur": 0.0
+    }
+    assert parse_account_balance_page("<main><p>Offen: 12,34 €</p></main>") == {
+        "account_balance_eur": 12.34
+    }
+
+
+def test_parse_pin_puk_page() -> None:
+    from custom_components.drillisch.parser import parse_pin_puk_page
+
+    html = (
+        '<div class="row"><div>SIM:</div><div>Haupt-SIM</div></div>'
+        '<div class="row"><div>SIM-Typ:</div><div>eSIM</div></div>'
+        '<div class="row"><div>eSIM-Status:</div><div>Profil installiert</div></div>'
+        '<div class="row"><div>PIN1:</div><div>1234</div></div>'
+        '<div class="row"><div>PUK1 (SuperPIN1):</div><div>12345678</div></div>'
+    )
+    assert parse_pin_puk_page(html) == {
+        "sim_role": "Haupt-SIM",
+        "sim_type": "eSIM",
+        "esim_status": "Profil installiert",
+        "pin1": "1234",
+        "puk1": "12345678",
+    }

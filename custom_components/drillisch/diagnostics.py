@@ -20,6 +20,7 @@ TO_REDACT: set[str] = {
     CONF_TOTP_CODE,
     CONF_BACKUP_CODE,
     "phone_number",
+    "customer_number",
     "contract_id",
     "chash",
     "cookie",
@@ -27,6 +28,12 @@ TO_REDACT: set[str] = {
     "token",
     "_csrf_token",
     "_SID",
+    "pin1",
+    "puk1",
+    "pin2",
+    "puk2",
+    "sim_number",
+    "last_invoice_pdf_path",
 }
 
 ISSUE_KEYS_TO_REDACT: set[str] = {
@@ -34,9 +41,15 @@ ISSUE_KEYS_TO_REDACT: set[str] = {
     CONF_USERNAME,
     CONF_TOTP_SECRET,
     "phone_number",
+    "customer_number",
     "contract_id",
     "token",
     "cookie",
+    "pin1",
+    "puk1",
+    "pin2",
+    "puk2",
+    "sim_number",
 }
 
 

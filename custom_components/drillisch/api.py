@@ -10,16 +10,24 @@ from urllib.parse import urljoin
 import aiohttp
 
 from .const import (
+    ACCOUNT_BALANCE_PATH,
     APP_MAIN_DATA_PATH,
     APP_USER_AGENT_HEADER,
     APP_USER_AGENT_VALUE,
+    COST_CONTROL_PATH,
+    DATA_USAGE_PATH,
     DEFAULT_USER_AGENT,
+    EXTENDED_POLL_DELAY_SECONDS,
+    INVOICES_PATH,
+    PIN_PUK_PATH,
     REQUEST_TIMEOUT_SECONDS,
     START_PATH,
+    TARIFF_INFO_PATH,
 )
 from .exceptions import (
     DrillischAuthError,
     DrillischConnectionError,
+    DrillischParseError,
     DrillischRateLimitError,
 )
 from .models import DrillischAccount
@@ -27,9 +35,16 @@ from .parser import (
     extract_alert_message,
     is_2fa_page,
     is_login_page,
+    merge_contract_details,
     parse_2fa_form,
+    parse_account_balance_page,
+    parse_cost_control_page,
+    parse_data_usage_page,
+    parse_invoices_page,
     parse_login_form,
+    parse_pin_puk_page,
     parse_start_page,
+    parse_tariff_info_page,
 )
 from .totp import generate_totp_code
 
@@ -283,10 +298,45 @@ class DrillischApiClient:
                 raise DrillischAuthError("Session could not be renewed after re-login")
         return html
 
-    async def async_get_account(self) -> DrillischAccount:
-        """Fetch and parse account contracts from Servicewelt."""
+    async def async_get_account(
+        self, *, include_extended: bool = False
+    ) -> DrillischAccount:
+        """Fetch and parse account contracts from Servicewelt.
+
+        Tier 1 (always): /start (1 request).
+        Tier 2 (only when include_extended=True, default monthly):
+        cost control, tariff info, last-month data usage, invoices, balance, SIM/PIN/PUK.
+        """
         html = await self.async_fetch_start_html()
         contracts = parse_start_page(html)
+
+        if include_extended and contracts:
+            contract = next(iter(contracts.values()))
+            subpages = [
+                (COST_CONTROL_PATH, parse_cost_control_page),
+                (TARIFF_INFO_PATH, parse_tariff_info_page),
+                (DATA_USAGE_PATH, parse_data_usage_page),
+                (INVOICES_PATH, parse_invoices_page),
+                (ACCOUNT_BALANCE_PATH, parse_account_balance_page),
+                (PIN_PUK_PATH, parse_pin_puk_page),
+            ]
+            for path, parser_fn in subpages:
+                await asyncio.sleep(EXTENDED_POLL_DELAY_SECONDS)
+                try:
+                    status, _, body = await self._request("GET", path)
+                    if (
+                        status == 200
+                        and not is_login_page(body)
+                        and not is_2fa_page(body)
+                    ):
+                        merge_contract_details(contract, parser_fn(body))
+                except (
+                    DrillischConnectionError,
+                    DrillischParseError,
+                    DrillischRateLimitError,
+                ) as err:
+                    _LOGGER.debug("Skipping optional subpage %s: %s", path, err)
+
         return DrillischAccount(
             brand_slug=self._brand_slug,
             base_url=self._base_url,

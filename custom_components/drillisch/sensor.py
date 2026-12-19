@@ -14,7 +14,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfInformation, UnitOfTime
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfInformation,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -171,6 +176,83 @@ SENSOR_DESCRIPTIONS: tuple[DrillischSensorEntityDescription, ...] = (
         value_fn=lambda c: c.extra_costs_eur,
         exists_fn=lambda c: c.extra_costs_eur is not None,
     ),
+    DrillischSensorEntityDescription(
+        key="account_balance",
+        translation_key="account_balance",
+        device_class=SensorDeviceClass.MONETARY,
+        state_class=SensorStateClass.TOTAL,
+        native_unit_of_measurement="EUR",
+        icon="mdi:wallet-outline",
+        value_fn=lambda c: c.account_balance_eur,
+        exists_fn=lambda c: c.account_balance_eur is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="data_used_last_month",
+        translation_key="data_used_last_month",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL,
+        native_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        icon="mdi:database-clock",
+        value_fn=lambda c: (
+            format_data_volume(c.data_used_last_month_mb)[0]
+            if c.data_used_last_month_mb is not None
+            else None
+        ),
+        exists_fn=lambda c: c.data_used_last_month_mb is not None,
+        mb_fn=lambda c: c.data_used_last_month_mb,
+    ),
+    DrillischSensorEntityDescription(
+        key="last_invoice",
+        translation_key="last_invoice",
+        device_class=SensorDeviceClass.DATE,
+        icon="mdi:file-pdf-box",
+        value_fn=lambda c: c.last_invoice_date,
+        exists_fn=lambda c: c.last_invoice_date is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="sim_type",
+        translation_key="sim_type",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:sim-outline",
+        value_fn=lambda c: c.sim_type,
+        exists_fn=lambda c: c.sim_type is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="pin1",
+        translation_key="pin1",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:form-textbox-password",
+        value_fn=lambda c: c.pin1,
+        exists_fn=lambda c: c.pin1 is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="puk1",
+        translation_key="puk1",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:shield-key-outline",
+        value_fn=lambda c: c.puk1,
+        exists_fn=lambda c: c.puk1 is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="pin2",
+        translation_key="pin2",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:form-textbox-password",
+        value_fn=lambda c: c.pin2,
+        exists_fn=lambda c: c.pin2 is not None,
+    ),
+    DrillischSensorEntityDescription(
+        key="puk2",
+        translation_key="puk2",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        icon="mdi:shield-key-outline",
+        value_fn=lambda c: c.puk2,
+        exists_fn=lambda c: c.puk2 is not None,
+    ),
 )
 
 
@@ -313,4 +395,20 @@ class DrillischSensorEntity(
             attrs["billing_cycle_start"] = contract.billing_cycle_start.isoformat()
         if contract.billing_cycle_end:
             attrs["billing_cycle_end"] = contract.billing_cycle_end.isoformat()
+        if contract.network:
+            attrs["network"] = contract.network
+        if contract.billing_type:
+            attrs["billing_type"] = contract.billing_type
+        if contract.min_contract_term:
+            attrs["min_contract_term"] = contract.min_contract_term
+        if contract.notice_period:
+            attrs["notice_period"] = contract.notice_period
+        if contract.last_period_extra_costs_eur is not None:
+            attrs["last_period_extra_costs_eur"] = contract.last_period_extra_costs_eur
+        if contract.last_invoice_pdf_path:
+            attrs["last_invoice_pdf_path"] = contract.last_invoice_pdf_path
+        if contract.sim_role:
+            attrs["sim_role"] = contract.sim_role
+        if contract.esim_status:
+            attrs["esim_status"] = contract.esim_status
         return attrs
