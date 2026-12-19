@@ -1,0 +1,18 @@
+type: ha-integration
+profile: full
+readme:
+  managed: true
+  title: ha-drillisch
+  tagline: ha-drillisch repository.
+  quick_links: true
+pages:
+  enabled: true
+frontend:
+  enabled: false
+  mode: ha-panel
+issue_templates:
+  enabled: true
+renovate:
+  enabled: true
+ha_integration:
+  domain: drillisch

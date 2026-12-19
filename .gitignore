@@ -1,0 +1,75 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+dist_py/
+frontend-template/*/dist/
+*.egg-info/
+.eggs/
+*.zip
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+
+# Node / Web
+node_modules/
+.eslintcache
+pages-template/.astro/
+pages-template/dist/
+pages-template/generated-config.json
+pages-template/src/content/docs/
+pages-template/src/assets/logo.*
+pages-template/public/CNAME
+pages-template/public/favicon.*
+
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.dll
+*.pdb
+*.nupkg
+
+# Unit test / coverage / type-check caches
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+.hypothesis/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+
+# Secrets & local env files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Logs & OS artifacts
+*.log
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Reverse engineering & local credentials (NEVER COMMIT)
+re_workspace/
+*.apk
+*.har
+.env
+.env.*
+!.env.example
+
