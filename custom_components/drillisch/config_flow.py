@@ -360,7 +360,7 @@ class DrillischOptionsFlow(OptionsFlow):
                         CONF_ENABLE_PORTAL_PANEL,
                         default=bool(
                             self.config_entry.options.get(
-                                CONF_ENABLE_PORTAL_PANEL, False
+                                CONF_ENABLE_PORTAL_PANEL, True
                             )
                         ),
                     ): bool,

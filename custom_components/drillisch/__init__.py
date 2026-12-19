@@ -58,7 +58,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    if entry.options.get(CONF_ENABLE_PORTAL_PANEL, False):
+    if entry.options.get(CONF_ENABLE_PORTAL_PANEL, True):
         async_register_portal_panel(hass, entry)
 
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
