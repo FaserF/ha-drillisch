@@ -1,25 +1,30 @@
-"""Custom exceptions for the Drillisch Servicewelt integration."""
+"""Exception hierarchy for the Drillisch Servicewelt client.
+
+Centralized via ``scraping_base`` from ``FaserF/repo-template`` (faserf-ha-templates v2.5.0).
+"""
 
 from __future__ import annotations
 
-from homeassistant.exceptions import HomeAssistantError
+from .scraping_base import (
+    ScrapingAuthError as DrillischAuthError,
+)
+from .scraping_base import (
+    ScrapingConnectionError as DrillischConnectionError,
+)
+from .scraping_base import (
+    ScrapingError as DrillischError,
+)
+from .scraping_base import (
+    ScrapingParseError as DrillischParseError,
+)
+from .scraping_base import (
+    ScrapingRateLimitError as DrillischRateLimitError,
+)
 
-
-class DrillischError(HomeAssistantError):
-    """Base exception for Drillisch Servicewelt errors."""
-
-
-class DrillischAuthError(DrillischError):
-    """Raised when authentication fails or credentials are invalid."""
-
-
-class DrillischConnectionError(DrillischError):
-    """Raised when a network or timeout error prevents reaching Servicewelt."""
-
-
-class DrillischRateLimitError(DrillischError):
-    """Raised when Servicewelt rejects requests due to rate limiting or captcha."""
-
-
-class DrillischParseError(DrillischError):
-    """Raised when Servicewelt returns unexpected HTML or JSON structure."""
+__all__ = [
+    "DrillischAuthError",
+    "DrillischConnectionError",
+    "DrillischError",
+    "DrillischParseError",
+    "DrillischRateLimitError",
+]
