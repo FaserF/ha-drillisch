@@ -10,3 +10,6 @@ dependencies = [
 pythonpath = [".", "scripts"]
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+filterwarnings = [
+    "ignore:.*requested an async fixture 'configure_event_loop'.*:pytest.PytestRemovedIn9Warning",
+]
