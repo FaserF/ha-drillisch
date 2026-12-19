@@ -13,8 +13,12 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
-    UpdateFailedUnreachable,
 )
+
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # pragma: no cover - older HA compatibility
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc, assignment]
 from homeassistant.util import dt as dt_util
 
 from .api import DrillischApiClient
