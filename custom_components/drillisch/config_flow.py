@@ -136,12 +136,21 @@ class DrillischConfigFlow(ConfigFlow, domain=DOMAIN):
         except ValueError:
             return "invalid_base_url", False
 
-        totp_secret = (data.get(CONF_TOTP_SECRET) or "").strip()
-        if totp_secret:
-            if not is_valid_totp_secret(totp_secret):
+        totp_input = (data.get(CONF_TOTP_SECRET) or "").strip()
+        # UX: If a user pastes a 6-digit one-time TOTP code into the optional
+        # Base32 secret field, treat it as a one-time code instead of failing.
+        if totp_input.isdigit() and len(totp_input) == 6 and not totp_code:
+            totp_code = totp_input
+            data.pop(CONF_TOTP_SECRET, None)
+            totp_secret = ""
+        elif totp_input:
+            if not is_valid_totp_secret(totp_input):
                 return "invalid_totp_secret", False
-            totp_secret = normalize_totp_secret(totp_secret)
+            totp_secret = normalize_totp_secret(totp_input)
             data[CONF_TOTP_SECRET] = totp_secret
+        else:
+            data.pop(CONF_TOTP_SECRET, None)
+            totp_secret = ""
 
         data[CONF_BASE_URL] = base_url
 
@@ -157,12 +166,14 @@ class DrillischConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         try:
-            if totp_code or backup_code:
+            if self._pending_client.has_pending_2fa and (totp_code or backup_code):
                 await self._pending_client.async_submit_2fa(
                     totp_code=totp_code, backup_code=backup_code
                 )
             else:
-                await self._pending_client.async_login()
+                await self._pending_client.async_login(
+                    totp_code=totp_code, backup_code=backup_code
+                )
         except DrillischTwoFactorRequiredError:
             return None, True
         except DrillischAuthError:

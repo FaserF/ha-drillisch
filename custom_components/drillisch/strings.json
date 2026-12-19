@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Connect to Drillisch Servicewelt",
-        "description": "Select your Drillisch Online GmbH brand and enter your Servicewelt credentials. Optionally provide your Base32 TOTP secret to enable automatic unattended 2FA re-login.",
+        "description": "Select your Drillisch Online GmbH brand and enter your Servicewelt credentials. For 2FA: leave the last field empty to enter a 6-digit app code on the next step, OR paste your Base32 TOTP secret (e.g. JBSWY3DPEHPK3PXP) for automatic unattended re-login. (A 6-digit code typed here is also accepted automatically.)",
         "data": {
           "brand": "Brand / Provider",
           "base_url": "Custom Servicewelt URL (only for 'Custom')",
           "username": "Username / Phone number",
           "password": "Password",
-          "totp_secret": "TOTP Secret (Base32, optional)"
+          "totp_secret": "TOTP Secret for auto-login (Base32, optional — leave blank for 6-digit code)"
         }
       },
       "2fa": {

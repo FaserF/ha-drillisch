@@ -90,6 +90,11 @@ class DrillischApiClient:
         return self._authenticated
 
     @property
+    def has_pending_2fa(self) -> bool:
+        """Return True if a 2FA challenge is waiting for code submission."""
+        return self._pending_2fa is not None
+
+    @property
     def session(self) -> aiohttp.ClientSession:
         """Return the active aiohttp session (creating a private one if needed)."""
         if self._session is None or self._session.closed:

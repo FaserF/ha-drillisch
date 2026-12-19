@@ -3,13 +3,13 @@
     "step": {
       "user": {
         "title": "Mit Drillisch Servicewelt verbinden",
-        "description": "Wähle deine Drillisch Online GmbH Marke und gib deine Servicewelt-Zugangsdaten ein. Optional kannst du dein Base32-TOTP-Secret für automatischen unbeaufsichtigten 2FA-Re-Login hinterlegen.",
+        "description": "Wähle deine Drillisch Online GmbH Marke und gib deine Servicewelt-Zugangsdaten ein. Bei aktiver 2FA: Lasse das letzte Feld leer, um den 6-stelligen Code im nächsten Schritt einzugeben — ODER füge dein Base32-TOTP-Secret (z. B. JBSWY3DPEHPK3PXP) für automatischen Re-Login ein. (Ein hier eingetippter 6-stelliger Einmal-Code wird ebenfalls automatisch erkannt.)",
         "data": {
           "brand": "Marke / Anbieter",
           "base_url": "Eigene Servicewelt-URL (nur für 'Custom')",
           "username": "Benutzername / Rufnummer",
           "password": "Passwort",
-          "totp_secret": "TOTP-Secret (Base32, optional)"
+          "totp_secret": "TOTP-Secret für Auto-Login (Base32, optional – für 6-stelligen Code leer lassen)"
         }
       },
       "2fa": {
