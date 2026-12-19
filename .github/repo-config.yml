@@ -5,6 +5,13 @@ readme:
   title: ha-drillisch
   tagline: ha-drillisch repository.
   quick_links: true
+  owner: FaserF
+  repo_name: ha-drillisch
+  docs_url: https://faserf.github.io/ha-drillisch/
+  banner:
+    mode: capsule
+  show_support: true
+  show_agent_commands: true
 pages:
   enabled: true
 frontend:
@@ -16,3 +23,8 @@ renovate:
   enabled: true
 ha_integration:
   domain: drillisch
+deprecated: false
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
