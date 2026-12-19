@@ -37,6 +37,10 @@ def _install_ha_stubs() -> None:
     const.CONF_PASSWORD = "password"  # type: ignore[attr-defined]
     const.CONF_USERNAME = "username"  # type: ignore[attr-defined]
     const.PERCENTAGE = "%"  # type: ignore[attr-defined]
+    const.UnitOfInformation = types.SimpleNamespace(  # type: ignore[attr-defined]
+        MEGABYTES="MB", GIGABYTES="GB"
+    )
+    const.UnitOfTime = types.SimpleNamespace(DAYS="d")  # type: ignore[attr-defined]
     const.Platform = types.SimpleNamespace(SENSOR="sensor", BUTTON="button")  # type: ignore[attr-defined]
 
     core = _mod("homeassistant.core")
@@ -53,11 +57,48 @@ def _install_ha_stubs() -> None:
         (),
         {"__class_getitem__": classmethod(lambda cls, x: cls)},
     )
+    uc.CoordinatorEntity = type(  # type: ignore[attr-defined]
+        "CoordinatorEntity",
+        (),
+        {"__class_getitem__": classmethod(lambda cls, x: cls)},
+    )
     uc.UpdateFailed = Exception  # type: ignore[attr-defined]
     uc.UpdateFailedUnreachable = Exception  # type: ignore[attr-defined]
 
+    dr = _mod("homeassistant.helpers.device_registry")
+    dr.DeviceInfo = dict  # type: ignore[attr-defined]
+
+    ep = _mod("homeassistant.helpers.entity_platform")
+    ep.AddEntitiesCallback = object  # type: ignore[attr-defined]
+
     comp = _mod("homeassistant.components")
     comp.__path__ = []  # type: ignore[attr-defined]
+
+    sensor = _mod("homeassistant.components.sensor")
+    sensor.SensorDeviceClass = types.SimpleNamespace(  # type: ignore[attr-defined]
+        DATA_SIZE="data_size",
+        DATE="date",
+        TIMESTAMP="timestamp",
+        MONETARY="monetary",
+    )
+    sensor.SensorStateClass = types.SimpleNamespace(  # type: ignore[attr-defined]
+        MEASUREMENT="measurement",
+        TOTAL="total",
+    )
+    sensor.SensorEntity = type("SensorEntity", (), {})  # type: ignore[attr-defined]
+    from dataclasses import dataclass as _dc
+
+    @_dc(frozen=True, kw_only=True)
+    class _SensorEntityDescription:
+        key: str = ""
+        translation_key: str | None = None
+        device_class: str | None = None
+        state_class: str | None = None
+        native_unit_of_measurement: str | None = None
+        suggested_display_precision: int | None = None
+        icon: str | None = None
+
+    sensor.SensorEntityDescription = _SensorEntityDescription  # type: ignore[attr-defined]
 
     fe = _mod("homeassistant.components.frontend")
     fe.async_register_built_in_panel = lambda *a, **kw: None  # type: ignore[attr-defined]

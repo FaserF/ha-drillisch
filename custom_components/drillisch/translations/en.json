@@ -72,9 +72,7 @@
       "data_used": { "name": "Data used" },
       "data_total": { "name": "Data allowance" },
       "data_usage_percent": { "name": "Data usage" },
-      "contract_start": { "name": "Contract start" },
-      "contract_end": { "name": "Contract end" },
-      "contract_status": { "name": "Contract status" },
+      "contract": { "name": "Contract" },
       "billing_cycle_days_remaining": { "name": "Billing cycle days remaining" },
       "monthly_cost": { "name": "Monthly tariff cost" },
       "extra_costs": { "name": "Extra costs" }

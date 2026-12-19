@@ -13,9 +13,22 @@ def test_rewrite_html_paths_rewrites_root_relative_urls() -> None:
         b'<a href="https://example.com/ext">Ext</a>'
         b'<script src="//cdn.example.com/lib.js"></script>'
     )
-    out = rewrite_html_paths(html, "/api/drillisch/portal/abc123")
-    assert b'href="/api/drillisch/portal/abc123/mytariff/overview"' in out
-    assert b'src="/api/drillisch/portal/abc123/assets/logo.png"' in out
-    assert b'action="/api/drillisch/portal/abc123/public/search"' in out
+    out = rewrite_html_paths(html, "/api/drillisch/portal/abc123/tok999")
+    assert b'href="/api/drillisch/portal/abc123/tok999/mytariff/overview"' in out
+    assert b'src="/api/drillisch/portal/abc123/tok999/assets/logo.png"' in out
+    assert b'action="/api/drillisch/portal/abc123/tok999/public/search"' in out
     assert b'href="https://example.com/ext"' in out
     assert b'src="//cdn.example.com/lib.js"' in out
+
+
+def test_portal_proxy_validates_capability_token() -> None:
+    from types import SimpleNamespace
+
+    from custom_components.drillisch.portal_proxy import DrillischPortalProxyView
+
+    hass = SimpleNamespace(data={"drillisch_portal_tokens": {"entry1": "secret-tok"}})
+    view = DrillischPortalProxyView(hass)  # type: ignore[arg-type]
+    assert view.requires_auth is False
+    assert view._validate_token("entry1", "secret-tok") is True
+    assert view._validate_token("entry1", "wrong-tok") is False
+    assert view._validate_token("other", "secret-tok") is False

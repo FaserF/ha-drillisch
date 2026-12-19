@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -20,17 +20,58 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_BRAND, DOMAIN, DRILLISCH_BRANDS
+from .const import (
+    CONF_BASE_URL,
+    CONF_BRAND,
+    DEFAULT_BRAND,
+    DOMAIN,
+    DRILLISCH_BRANDS,
+    START_PATH,
+)
 from .coordinator import DrillischDataUpdateCoordinator
 from .models import DrillischContract
+
+
+def format_data_volume(mb: float) -> tuple[int | float, UnitOfInformation]:
+    """Scale a data volume in MiB into a clean, user-friendly unit and value.
+
+    Rules:
+    - >= 1024 MB (1 GB): GB (integer when within 0.05 of a whole GB, else 1 decimal)
+    - 100 MB .. < 1024 MB: GB with 2 decimals (e.g. 431 MB -> 0.42 GB)
+    - < 100 MB: MB with 1 decimal (e.g. 42.5 MB)
+    """
+    if mb >= 1024.0:
+        gb = mb / 1024.0
+        if abs(gb - round(gb)) < 0.05:
+            return round(gb), UnitOfInformation.GIGABYTES
+        return round(gb, 1), UnitOfInformation.GIGABYTES
+    if mb >= 100.0:
+        return round(mb / 1024.0, 2), UnitOfInformation.GIGABYTES
+    return round(mb, 1), UnitOfInformation.MEGABYTES
+
+
+def format_data_volume_detailed(mb: float) -> str:
+    """Return a human-readable string combining GB and exact MB."""
+    gb = mb / 1024.0
+    if mb >= 100.0:
+        return f"{gb:.2f} GB ({mb:.1f} MB)"
+    return f"{mb:.1f} MB"
+
+
+def _date_to_utc_datetime(value: date | None) -> datetime | None:
+    """Convert a date into a timezone-aware UTC midnight datetime."""
+    if value is None:
+        return None
+    return datetime(value.year, value.month, value.day, 0, 0, tzinfo=UTC)
 
 
 @dataclass(frozen=True, kw_only=True)
 class DrillischSensorEntityDescription(SensorEntityDescription):
     """Describes a Drillisch sensor entity."""
 
-    value_fn: Callable[[DrillischContract], str | int | float | date | None]
+    value_fn: Callable[[DrillischContract], str | int | float | date | datetime | None]
     exists_fn: Callable[[DrillischContract], bool] = lambda _: True
+    mb_fn: Callable[[DrillischContract], float | None] | None = None
 
 
 SENSOR_DESCRIPTIONS: tuple[DrillischSensorEntityDescription, ...] = (
@@ -39,33 +80,45 @@ SENSOR_DESCRIPTIONS: tuple[DrillischSensorEntityDescription, ...] = (
         translation_key="data_remaining",
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfInformation.MEGABYTES,
-        suggested_display_precision=1,
+        native_unit_of_measurement=UnitOfInformation.GIGABYTES,
         icon="mdi:database-arrow-down",
-        value_fn=lambda c: c.data_remaining_mb,
+        value_fn=lambda c: (
+            format_data_volume(c.data_remaining_mb)[0]
+            if c.data_remaining_mb is not None
+            else None
+        ),
         exists_fn=lambda c: c.data_remaining_mb is not None,
+        mb_fn=lambda c: c.data_remaining_mb,
     ),
     DrillischSensorEntityDescription(
         key="data_used",
         translation_key="data_used",
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.TOTAL,
-        native_unit_of_measurement=UnitOfInformation.MEGABYTES,
-        suggested_display_precision=1,
+        native_unit_of_measurement=UnitOfInformation.GIGABYTES,
         icon="mdi:database-arrow-up",
-        value_fn=lambda c: c.data_used_mb,
+        value_fn=lambda c: (
+            format_data_volume(c.data_used_mb)[0]
+            if c.data_used_mb is not None
+            else None
+        ),
         exists_fn=lambda c: c.data_used_mb is not None,
+        mb_fn=lambda c: c.data_used_mb,
     ),
     DrillischSensorEntityDescription(
         key="data_total",
         translation_key="data_total",
         device_class=SensorDeviceClass.DATA_SIZE,
         state_class=SensorStateClass.MEASUREMENT,
-        native_unit_of_measurement=UnitOfInformation.MEGABYTES,
-        suggested_display_precision=0,
+        native_unit_of_measurement=UnitOfInformation.GIGABYTES,
         icon="mdi:database",
-        value_fn=lambda c: c.data_total_mb,
+        value_fn=lambda c: (
+            format_data_volume(c.data_total_mb)[0]
+            if c.data_total_mb is not None
+            else None
+        ),
         exists_fn=lambda c: c.data_total_mb is not None,
+        mb_fn=lambda c: c.data_total_mb,
     ),
     DrillischSensorEntityDescription(
         key="data_usage_percent",
@@ -78,27 +131,16 @@ SENSOR_DESCRIPTIONS: tuple[DrillischSensorEntityDescription, ...] = (
         exists_fn=lambda c: c.data_usage_percent is not None,
     ),
     DrillischSensorEntityDescription(
-        key="contract_start",
-        translation_key="contract_start",
-        device_class=SensorDeviceClass.DATE,
-        icon="mdi:calendar-start",
-        value_fn=lambda c: c.contract_start,
-        exists_fn=lambda c: c.contract_start is not None,
-    ),
-    DrillischSensorEntityDescription(
-        key="contract_end",
-        translation_key="contract_end",
-        device_class=SensorDeviceClass.DATE,
-        icon="mdi:calendar-end",
-        value_fn=lambda c: c.contract_end,
-        exists_fn=lambda c: c.contract_end is not None,
-    ),
-    DrillischSensorEntityDescription(
-        key="contract_status",
-        translation_key="contract_status",
-        icon="mdi:sim",
-        value_fn=lambda c: c.status,
-        exists_fn=lambda c: c.status is not None,
+        key="contract",
+        translation_key="contract",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        icon="mdi:file-document-outline",
+        value_fn=lambda c: _date_to_utc_datetime(c.contract_start),
+        exists_fn=lambda c: (
+            c.contract_start is not None
+            or c.contract_end is not None
+            or c.status is not None
+        ),
     ),
     DrillischSensorEntityDescription(
         key="billing_cycle_days_remaining",
@@ -132,9 +174,23 @@ SENSOR_DESCRIPTIONS: tuple[DrillischSensorEntityDescription, ...] = (
 )
 
 
+def resolve_configuration_url(entry: ConfigEntry) -> str:
+    """Return the dynamic Servicewelt portal URL for the HA Device 'Visit' button."""
+    brand_slug = str(entry.data.get(CONF_BRAND, DEFAULT_BRAND))
+    base_url = str(
+        entry.data.get(CONF_BASE_URL)
+        or (
+            DRILLISCH_BRANDS[brand_slug].base_url
+            if brand_slug in DRILLISCH_BRANDS
+            else DRILLISCH_BRANDS[DEFAULT_BRAND].base_url
+        )
+    )
+    return base_url.rstrip("/") + START_PATH
+
+
 def build_device_info(entry: ConfigEntry, contract: DrillischContract) -> DeviceInfo:
     """Build stable DeviceInfo for a single Drillisch contract."""
-    brand_slug = str(entry.data.get(CONF_BRAND, "gmx_freephone"))
+    brand_slug = str(entry.data.get(CONF_BRAND, DEFAULT_BRAND))
     brand_name = (
         DRILLISCH_BRANDS[brand_slug].name
         if brand_slug in DRILLISCH_BRANDS
@@ -150,6 +206,7 @@ def build_device_info(entry: ConfigEntry, contract: DrillischContract) -> Device
         name=f"{brand_name} - {name}",
         manufacturer="Drillisch Online GmbH",
         model=contract.tariff_name or brand_name,
+        configuration_url=resolve_configuration_url(entry),
     )
 
 
@@ -205,7 +262,16 @@ class DrillischSensorEntity(
         return build_device_info(self._entry, contract)
 
     @property
-    def native_value(self) -> str | int | float | date | None:
+    def native_unit_of_measurement(self) -> str | None:
+        contract = self._contract
+        if contract is not None and self.entity_description.mb_fn is not None:
+            mb = self.entity_description.mb_fn(contract)
+            if mb is not None:
+                return format_data_volume(mb)[1]
+        return self.entity_description.native_unit_of_measurement
+
+    @property
+    def native_value(self) -> str | int | float | date | datetime | None:
         contract = self._contract
         if contract is None:
             return None
@@ -225,10 +291,24 @@ class DrillischSensorEntity(
             attrs["phone_number"] = contract.phone_number
         if contract.is_throttled is not None:
             attrs["is_throttled"] = contract.is_throttled
+        if self.entity_description.mb_fn is not None:
+            mb = self.entity_description.mb_fn(contract)
+            if mb is not None:
+                attrs["value_mb"] = round(mb, 2)
+                attrs["value_gb"] = round(mb / 1024.0, 3)
+                attrs["value_formatted"] = format_data_volume_detailed(mb)
+        if contract.status:
+            attrs["contract_status"] = contract.status
+        if contract.contract_start:
+            attrs["contract_start"] = contract.contract_start.isoformat()
+        if contract.contract_end:
+            attrs["contract_end"] = contract.contract_end.isoformat()
         if contract.cancellation_status:
             attrs["cancellation_status"] = contract.cancellation_status
         if contract.cancellation_date:
             attrs["cancellation_date"] = contract.cancellation_date.isoformat()
+        if contract.days_till_cancellation is not None:
+            attrs["days_till_cancellation"] = contract.days_till_cancellation
         if contract.billing_cycle_start:
             attrs["billing_cycle_start"] = contract.billing_cycle_start.isoformat()
         if contract.billing_cycle_end:

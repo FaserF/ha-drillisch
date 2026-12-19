@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import re
+import secrets
 
 from aiohttp import web
 from homeassistant.components.frontend import (
@@ -38,10 +40,15 @@ def rewrite_html_paths(html: bytes, proxy_base: str) -> bytes:
 
 
 class DrillischPortalProxyView(HomeAssistantView):
-    """Authenticated Home Assistant proxy exposing the logged-in Servicewelt portal."""
+    """Token-protected Home Assistant proxy exposing the logged-in Servicewelt portal.
 
-    requires_auth = True
-    url = f"{PORTAL_PROXY_URL_PREFIX}/{{entry_id}}/{{path:.*}}"
+    Home Assistant's built-in iframe panel does not attach Bearer auth headers,
+    so the view uses a per-entry unguessable capability token in the URL path
+    (only exposed to admins via ``require_admin=True`` on the panel).
+    """
+
+    requires_auth = False
+    url = f"{PORTAL_PROXY_URL_PREFIX}/{{entry_id}}/{{token}}/{{path:.*}}"
     name = "api:drillisch:portal"
 
     def __init__(self, hass: HomeAssistant) -> None:
@@ -53,9 +60,19 @@ class DrillischPortalProxyView(HomeAssistantView):
             return None
         return entry.runtime_data.client
 
+    def _validate_token(self, entry_id: str, token: str) -> bool:
+        tokens: dict[str, str] = self._hass.data.get("drillisch_portal_tokens", {})
+        expected = tokens.get(entry_id)
+        if not expected:
+            return False
+        return hmac.compare_digest(token, expected)
+
     async def _handle(
-        self, request: web.Request, entry_id: str, path: str
+        self, request: web.Request, entry_id: str, token: str, path: str
     ) -> web.Response:
+        if not self._validate_token(entry_id, token):
+            return web.Response(status=401, text="Unauthorized")
+
         client = self._get_client(entry_id)
         if client is None:
             return web.Response(status=404, text="Drillisch entry not found")
@@ -76,7 +93,7 @@ class DrillischPortalProxyView(HomeAssistantView):
             _LOGGER.debug("Portal proxy error: %s", err)
             return web.Response(status=502, text=str(err))
 
-        proxy_base = f"{PORTAL_PROXY_URL_PREFIX}/{entry_id}"
+        proxy_base = f"{PORTAL_PROXY_URL_PREFIX}/{entry_id}/{token}"
         headers: dict[str, str] = {}
         if location:
             if location.startswith(client.base_url):
@@ -97,15 +114,17 @@ class DrillischPortalProxyView(HomeAssistantView):
             headers=headers,
         )
 
-    async def get(self, request: web.Request, entry_id: str, path: str) -> web.Response:
+    async def get(
+        self, request: web.Request, entry_id: str, token: str, path: str
+    ) -> web.Response:
         """Handle proxied GET requests."""
-        return await self._handle(request, entry_id, path)
+        return await self._handle(request, entry_id, token, path)
 
     async def post(
-        self, request: web.Request, entry_id: str, path: str
+        self, request: web.Request, entry_id: str, token: str, path: str
     ) -> web.Response:
         """Handle proxied POST requests."""
-        return await self._handle(request, entry_id, path)
+        return await self._handle(request, entry_id, token, path)
 
 
 def async_register_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -114,6 +133,9 @@ def async_register_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None
         hass.http.register_view(DrillischPortalProxyView(hass))
         hass.data["drillisch_proxy_registered"] = True
 
+    tokens: dict[str, str] = hass.data.setdefault("drillisch_portal_tokens", {})
+    token = tokens.setdefault(entry.entry_id, secrets.token_urlsafe(24))
+
     panel_url = f"{PANEL_URL_PATH}-{entry.entry_id[:8]}"
     async_register_built_in_panel(
         hass,
@@ -121,13 +143,15 @@ def async_register_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
         frontend_url_path=panel_url,
-        config={"url": f"{PORTAL_PROXY_URL_PREFIX}/{entry.entry_id}/start"},
+        config={"url": f"{PORTAL_PROXY_URL_PREFIX}/{entry.entry_id}/{token}/start"},
         require_admin=True,
         update=True,
     )
 
 
 def async_remove_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove the sidebar panel for an entry if registered."""
+    """Remove the sidebar panel and revoke the proxy token for an entry."""
+    tokens: dict[str, str] = hass.data.get("drillisch_portal_tokens", {})
+    tokens.pop(entry.entry_id, None)
     panel_url = f"{PANEL_URL_PATH}-{entry.entry_id[:8]}"
     async_remove_panel(hass, panel_url, warn_if_unknown=False)

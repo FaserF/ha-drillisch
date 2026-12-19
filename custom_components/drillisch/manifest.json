@@ -1,6 +1,9 @@
 {
   "domain": "drillisch",
   "name": "Drillisch Servicewelt",
+  "categories": [
+    "computers_network"
+  ],
   "codeowners": [
     "@FaserF"
   ],

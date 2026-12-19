@@ -72,9 +72,7 @@
       "data_used": { "name": "Verbrauchtes Datenvolumen" },
       "data_total": { "name": "Gesamtes Datenvolumen" },
       "data_usage_percent": { "name": "Datenverbrauch" },
-      "contract_start": { "name": "Vertragsbeginn" },
-      "contract_end": { "name": "Vertragsende" },
-      "contract_status": { "name": "Vertragsstatus" },
+      "contract": { "name": "Vertrag" },
       "billing_cycle_days_remaining": { "name": "Verbleibende Tage im Zeitraum" },
       "monthly_cost": { "name": "Monatliche Grundgebühr" },
       "extra_costs": { "name": "Zusatzkosten" }
