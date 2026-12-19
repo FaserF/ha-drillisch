@@ -8,11 +8,13 @@ DOMAIN = "drillisch"
 DEFAULT_BRAND = "gmx_freephone"
 CUSTOM_BRAND = "custom"
 
-DEFAULT_SCAN_INTERVAL_HOURS = 4
+DEFAULT_SCAN_INTERVAL_HOURS = 24
+DEFAULT_EXTENDED_POLL_DAYS = 30
 MIN_SCAN_INTERVAL_MINUTES = 30
 REQUEST_TIMEOUT_SECONDS = 30
 POLL_JITTER_SECONDS = 900  # ±15 min jitter so requests never look robotic
 MANUAL_REFRESH_COOLDOWN_SECONDS = 60
+EXTENDED_POLL_DELAY_SECONDS = 2.0
 NIGHT_PAUSE_START_HOUR = 23
 NIGHT_PAUSE_END_HOUR = 6
 MAX_BACKOFF_SECONDS = 6 * 3600  # 6 hours
@@ -23,8 +25,11 @@ CONF_TOTP_SECRET = "totp_secret"
 CONF_TOTP_CODE = "totp_code"
 CONF_BACKUP_CODE = "backup_code"
 CONF_ENABLE_PORTAL_PANEL = "enable_portal_panel"
+CONF_DEFAULT_PANEL_PATH = "default_panel_path"
 CONF_NIGHT_PAUSE = "night_pause"
 CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
+CONF_ENABLE_EXTENDED_POLL = "enable_extended_poll"
+CONF_EXTENDED_POLL_DAYS = "extended_poll_days"
 
 LOGIN_PATH = "/public/login_check"
 TWO_FA_PATH = "/login/2fa"
@@ -35,8 +40,23 @@ MY_TARIFF_PATH = "/mytariff/overview"
 TARIFF_INFO_PATH = "/mytariff/tariff/showTariffInfo"
 DATA_USAGE_PATH = "/mytariff/invoice/showGprsDataUsage"
 COST_CONTROL_PATH = "/mytariff/costControl"
+INVOICES_PATH = "/mytariff/invoice/showAll"
+ACCOUNT_BALANCE_PATH = "/mytariff/account/balance"
+OPTIONS_PATH = "/mytariff/invoice/showServicesAndOptions"
+ORDER_STATUS_PATH = "/mytariff/order/status"
+PIN_PUK_PATH = "/myData/showPinPuk"
+MARKETING_PATH = "/myData/showMarketing"
 SERVICES_PATH = "/services/overview"
 APP_MAIN_DATA_PATH = "/rest/get-app-main-data"
+
+PANEL_START_PAGES: dict[str, str] = {
+    START_PATH: "Startseite",
+    MY_TARIFF_PATH: "Vertrag",
+    COST_CONTROL_PATH: "Kostenkontrolle",
+    INVOICES_PATH: "Rechnungen",
+    SERVICES_PATH: "Services",
+    MY_DATA_PATH: "Kundendaten",
+}
 
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Linux; Android 15; Pixel 10 Pro) "

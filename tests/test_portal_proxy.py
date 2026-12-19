@@ -32,3 +32,13 @@ def test_portal_proxy_validates_capability_token() -> None:
     assert view._validate_token("entry1", "secret-tok") is True
     assert view._validate_token("entry1", "wrong-tok") is False
     assert view._validate_token("other", "secret-tok") is False
+
+
+def test_rewrite_css_paths_rewrites_root_relative_urls() -> None:
+    from custom_components.drillisch.portal_proxy import rewrite_css_paths
+
+    css = b"body{background:url(/img/bg.png);src:url('/fonts/a.woff2');ext:url(https://cdn.example/x.png)}"
+    out = rewrite_css_paths(css, "/api/drillisch/portal/e1/t1")
+    assert b"url(/api/drillisch/portal/e1/t1/img/bg.png)" in out
+    assert b"url('/api/drillisch/portal/e1/t1/fonts/a.woff2')" in out
+    assert b"url(https://cdn.example/x.png)" in out

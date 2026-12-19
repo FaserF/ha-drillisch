@@ -59,9 +59,12 @@
       "init": {
         "title": "Drillisch Servicewelt Optionen",
         "data": {
-          "scan_interval_hours": "Abrufintervall (Stunden, Standard 4h mit ±15m Anti-Ban-Jitter)",
+          "scan_interval_hours": "Abrufintervall (Stunden, Standard 24h mit ±15m Anti-Ban-Jitter)",
+          "enable_extended_poll": "Separaten Monatsabruf für seltene Daten aktivieren (Rechnungen, Tarifdetails, Optionen)",
+          "extended_poll_days": "Intervall für seltene Daten (Tage, Standard 30d)",
           "night_pause": "Automatische Abrufe nachts pausieren (23:00–06:00, Anti-Ban-Schutz)",
-          "enable_portal_panel": "Eingebettetes Servicewelt-Seitenpanel anzeigen (Ingress-Stil)"
+          "enable_portal_panel": "Eingebettetes Servicewelt-Seitenpanel anzeigen (Ingress-Stil)",
+          "default_panel_path": "Standard-Startseite im eingebetteten Servicewelt-Panel"
         }
       }
     }
@@ -76,6 +79,15 @@
       "billing_cycle_days_remaining": { "name": "Verbleibende Tage im Zeitraum" },
       "monthly_cost": { "name": "Monatliche Grundgebühr" },
       "extra_costs": { "name": "Zusatzkosten" }
+    },
+    "binary_sensor": {
+      "is_throttled": { "name": "Daten gedrosselt" },
+      "session_active": { "name": "Sitzung aktiv" },
+      "auto_2fa_enabled": { "name": "Auto-2FA aktiv" },
+      "night_pause_active": { "name": "Nachtpause aktiv" }
+    },
+    "switch": {
+      "night_pause": { "name": "Nachtpause" }
     },
     "button": {
       "refresh": { "name": "Aktualisieren" }

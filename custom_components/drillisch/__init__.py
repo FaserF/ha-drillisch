@@ -11,18 +11,26 @@ from .api import DrillischApiClient
 from .const import (
     CONF_BASE_URL,
     CONF_BRAND,
+    CONF_ENABLE_EXTENDED_POLL,
     CONF_ENABLE_PORTAL_PANEL,
+    CONF_EXTENDED_POLL_DAYS,
     CONF_NIGHT_PAUSE,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOTP_SECRET,
     DEFAULT_BRAND,
+    DEFAULT_EXTENDED_POLL_DAYS,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DRILLISCH_BRANDS,
 )
 from .coordinator import DrillischDataUpdateCoordinator
 from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.SWITCH,
+]
 
 type DrillischConfigEntry = ConfigEntry[DrillischDataUpdateCoordinator]
 
@@ -52,12 +60,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
     )
 
     night_pause = bool(entry.options.get(CONF_NIGHT_PAUSE, True))
+    enable_extended_poll = bool(entry.options.get(CONF_ENABLE_EXTENDED_POLL, True))
+    extended_poll_days = int(
+        entry.options.get(CONF_EXTENDED_POLL_DAYS, DEFAULT_EXTENDED_POLL_DAYS)
+    )
     coordinator = DrillischDataUpdateCoordinator(
         hass,
         entry,
         client,
         scan_interval_hours,
         night_pause=night_pause,
+        enable_extended_poll=enable_extended_poll,
+        extended_poll_days=extended_poll_days,
     )
     await coordinator.async_config_entry_first_refresh()
 

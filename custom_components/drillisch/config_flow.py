@@ -34,16 +34,22 @@ from .const import (
     CONF_BACKUP_CODE,
     CONF_BASE_URL,
     CONF_BRAND,
+    CONF_DEFAULT_PANEL_PATH,
+    CONF_ENABLE_EXTENDED_POLL,
     CONF_ENABLE_PORTAL_PANEL,
+    CONF_EXTENDED_POLL_DAYS,
     CONF_NIGHT_PAUSE,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOTP_CODE,
     CONF_TOTP_SECRET,
     CUSTOM_BRAND,
     DEFAULT_BRAND,
+    DEFAULT_EXTENDED_POLL_DAYS,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
     DRILLISCH_BRANDS,
+    PANEL_START_PAGES,
+    START_PATH,
 )
 from .exceptions import (
     DrillischAuthError,
@@ -362,10 +368,34 @@ class DrillischOptionsFlow(OptionsFlow):
                     ): NumberSelector(
                         NumberSelectorConfig(
                             min=1,
-                            max=24,
+                            max=168,
                             step=1,
-                            mode=NumberSelectorMode.SLIDER,
+                            mode=NumberSelectorMode.BOX,
                             unit_of_measurement="h",
+                        )
+                    ),
+                    vol.Required(
+                        CONF_ENABLE_EXTENDED_POLL,
+                        default=bool(
+                            self.config_entry.options.get(
+                                CONF_ENABLE_EXTENDED_POLL, True
+                            )
+                        ),
+                    ): bool,
+                    vol.Required(
+                        CONF_EXTENDED_POLL_DAYS,
+                        default=int(
+                            self.config_entry.options.get(
+                                CONF_EXTENDED_POLL_DAYS, DEFAULT_EXTENDED_POLL_DAYS
+                            )
+                        ),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=1,
+                            max=90,
+                            step=1,
+                            mode=NumberSelectorMode.BOX,
+                            unit_of_measurement="d",
                         )
                     ),
                     vol.Required(
@@ -382,6 +412,22 @@ class DrillischOptionsFlow(OptionsFlow):
                             )
                         ),
                     ): bool,
+                    vol.Required(
+                        CONF_DEFAULT_PANEL_PATH,
+                        default=str(
+                            self.config_entry.options.get(
+                                CONF_DEFAULT_PANEL_PATH, START_PATH
+                            )
+                        ),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=path, label=label)
+                                for path, label in PANEL_START_PAGES.items()
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
                 }
             ),
         )

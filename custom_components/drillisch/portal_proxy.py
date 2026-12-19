@@ -18,10 +18,12 @@ from homeassistant.core import HomeAssistant
 
 from .api import DrillischApiClient
 from .const import (
+    CONF_DEFAULT_PANEL_PATH,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL_PATH,
     PORTAL_PROXY_URL_PREFIX,
+    START_PATH,
 )
 from .exceptions import DrillischError
 
@@ -31,12 +33,30 @@ _HREF_SRC_ACTION_RE = re.compile(
     rb'(?P<attr>\b(?:href|src|action)=["\'])/(?!/)',
     re.IGNORECASE,
 )
+_CSS_URL_RE = re.compile(
+    rb'(?P<prefix>url\(\s*["\']?)/(?!/)',
+    re.IGNORECASE,
+)
+_STRIP_RESPONSE_HEADERS = frozenset(
+    {
+        "x-frame-options",
+        "content-security-policy",
+        "content-security-policy-report-only",
+    }
+)
 
 
 def rewrite_html_paths(html: bytes, proxy_base: str) -> bytes:
-    """Rewrite root-relative HTML URLs so navigation stays inside the HA proxy."""
+    """Rewrite root-relative HTML and inline CSS URLs to stay inside the HA proxy."""
     prefix = proxy_base.rstrip("/").encode("ascii") + b"/"
-    return _HREF_SRC_ACTION_RE.sub(lambda m: m.group("attr") + prefix, html)
+    rewritten = _HREF_SRC_ACTION_RE.sub(lambda m: m.group("attr") + prefix, html)
+    return _CSS_URL_RE.sub(lambda m: m.group("prefix") + prefix, rewritten)
+
+
+def rewrite_css_paths(css: bytes, proxy_base: str) -> bytes:
+    """Rewrite root-relative url(/...) references inside CSS stylesheets."""
+    prefix = proxy_base.rstrip("/").encode("ascii") + b"/"
+    return _CSS_URL_RE.sub(lambda m: m.group("prefix") + prefix, css)
 
 
 class DrillischPortalProxyView(HomeAssistantView):
@@ -54,11 +74,17 @@ class DrillischPortalProxyView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self._hass = hass
 
-    def _get_client(self, entry_id: str) -> DrillischApiClient | None:
+    def _get_coordinator(self, entry_id: str):
         entry = self._hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.runtime_data is None:
             return None
-        return entry.runtime_data.client
+        return entry.runtime_data
+
+    def _get_client(self, entry_id: str) -> DrillischApiClient | None:
+        coordinator = self._get_coordinator(entry_id)
+        if coordinator is None:
+            return None
+        return coordinator.client
 
     def _validate_token(self, entry_id: str, token: str) -> bool:
         tokens: dict[str, str] = self._hass.data.get("drillisch_portal_tokens", {})
@@ -73,9 +99,10 @@ class DrillischPortalProxyView(HomeAssistantView):
         if not self._validate_token(entry_id, token):
             return web.Response(status=401, text="Unauthorized")
 
-        client = self._get_client(entry_id)
-        if client is None:
+        coordinator = self._get_coordinator(entry_id)
+        if coordinator is None:
             return web.Response(status=404, text="Drillisch entry not found")
+        client: DrillischApiClient = coordinator.client
 
         body = (
             await request.read() if request.method in ("POST", "PUT", "PATCH") else None
@@ -104,8 +131,21 @@ class DrillischPortalProxyView(HomeAssistantView):
             else:
                 headers["Location"] = location
 
-        if "text/html" in resp_ctype.lower():
+        ctype_lower = resp_ctype.lower()
+        if "text/html" in ctype_lower:
+            if status == 200 and resp_body:
+                try:
+                    html_text = resp_body.decode("utf-8", errors="replace")
+                    await coordinator.async_ingest_live_page(
+                        f"/{path.lstrip('/')}", html_text
+                    )
+                except (DrillischError, ValueError, RuntimeError):
+                    _LOGGER.debug(
+                        "Live piggyback parse skipped for path=/%s", path.lstrip("/")
+                    )
             resp_body = rewrite_html_paths(resp_body, proxy_base)
+        elif "text/css" in ctype_lower:
+            resp_body = rewrite_css_paths(resp_body, proxy_base)
 
         return web.Response(
             status=status,
@@ -118,6 +158,12 @@ class DrillischPortalProxyView(HomeAssistantView):
         self, request: web.Request, entry_id: str, token: str, path: str
     ) -> web.Response:
         """Handle proxied GET requests."""
+        return await self._handle(request, entry_id, token, path)
+
+    async def head(
+        self, request: web.Request, entry_id: str, token: str, path: str
+    ) -> web.Response:
+        """Handle proxied HEAD requests."""
         return await self._handle(request, entry_id, token, path)
 
     async def post(
@@ -136,6 +182,8 @@ def async_register_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None
     tokens: dict[str, str] = hass.data.setdefault("drillisch_portal_tokens", {})
     token = tokens.setdefault(entry.entry_id, secrets.token_urlsafe(24))
 
+    default_path = str(entry.options.get(CONF_DEFAULT_PANEL_PATH, START_PATH))
+    normalized_start = "/" + default_path.lstrip("/")
     panel_url = f"{PANEL_URL_PATH}-{entry.entry_id[:8]}"
     async_register_built_in_panel(
         hass,
@@ -143,7 +191,9 @@ def async_register_portal_panel(hass: HomeAssistant, entry: ConfigEntry) -> None
         sidebar_title=PANEL_TITLE,
         sidebar_icon=PANEL_ICON,
         frontend_url_path=panel_url,
-        config={"url": f"{PORTAL_PROXY_URL_PREFIX}/{entry.entry_id}/{token}/start"},
+        config={
+            "url": f"{PORTAL_PROXY_URL_PREFIX}/{entry.entry_id}/{token}{normalized_start}"
+        },
         require_admin=True,
         update=True,
     )

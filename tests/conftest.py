@@ -41,7 +41,12 @@ def _install_ha_stubs() -> None:
         MEGABYTES="MB", GIGABYTES="GB"
     )
     const.UnitOfTime = types.SimpleNamespace(DAYS="d")  # type: ignore[attr-defined]
-    const.Platform = types.SimpleNamespace(SENSOR="sensor", BUTTON="button")  # type: ignore[attr-defined]
+    const.Platform = types.SimpleNamespace(  # type: ignore[attr-defined]
+        SENSOR="sensor",
+        BINARY_SENSOR="binary_sensor",
+        BUTTON="button",
+        SWITCH="switch",
+    )
 
     core = _mod("homeassistant.core")
     core.HomeAssistant = object  # type: ignore[attr-defined]

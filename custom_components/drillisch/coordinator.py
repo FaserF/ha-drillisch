@@ -19,12 +19,14 @@ from homeassistant.util import dt as dt_util
 
 from .api import DrillischApiClient
 from .const import (
+    DEFAULT_EXTENDED_POLL_DAYS,
     DOMAIN,
     MANUAL_REFRESH_COOLDOWN_SECONDS,
     MAX_BACKOFF_SECONDS,
     NIGHT_PAUSE_END_HOUR,
     NIGHT_PAUSE_START_HOUR,
     POLL_JITTER_SECONDS,
+    START_PATH,
 )
 from .exceptions import (
     DrillischAuthError,
@@ -33,6 +35,7 @@ from .exceptions import (
     DrillischRateLimitError,
 )
 from .models import DrillischContract
+from .parser import parse_start_page
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,9 +67,14 @@ class DrillischDataUpdateCoordinator(
         scan_interval_hours: int,
         *,
         night_pause: bool = True,
+        enable_extended_poll: bool = True,
+        extended_poll_days: int = DEFAULT_EXTENDED_POLL_DAYS,
     ) -> None:
         self._base_interval_seconds = max(scan_interval_hours, 1) * 3600
         self._night_pause = night_pause
+        self._enable_extended_poll = enable_extended_poll
+        self._extended_poll_days = max(extended_poll_days, 1)
+        self._last_extended_poll_monotonic = 0.0
         self._consecutive_rate_limits = 0
         self._backoff_until_monotonic = 0.0
         self._last_manual_refresh_monotonic = 0.0
@@ -78,6 +86,42 @@ class DrillischDataUpdateCoordinator(
             update_interval=timedelta(seconds=self._base_interval_seconds),
         )
         self.client = client
+
+    @property
+    def night_pause_enabled(self) -> bool:
+        """Return True if anti-ban night pause is enabled."""
+        return self._night_pause
+
+    def set_night_pause(self, enabled: bool) -> None:
+        """Update anti-ban night pause state immediately."""
+        self._night_pause = enabled
+
+    def is_extended_poll_due(self) -> bool:
+        """Return True when the monthly/rarely-used Tier-2 poll is due."""
+        if not self._enable_extended_poll:
+            return False
+        if self._last_extended_poll_monotonic <= 0:
+            return True
+        elapsed = time.monotonic() - self._last_extended_poll_monotonic
+        return elapsed >= self._extended_poll_days * 86400
+
+    async def async_ingest_live_page(self, path: str, html: str) -> bool:
+        """Passively parse HTML fetched by the embedded Web UI to update HA state.
+
+        Zero extra HTTP requests are made; returns True if entities were updated.
+        """
+        normalized = "/" + path.lstrip("/").split("?", 1)[0]
+        if normalized == START_PATH:
+            try:
+                parsed = parse_start_page(html)
+            except DrillischParseError:
+                return False
+            if parsed:
+                merged = dict(self.data) if self.data else {}
+                merged.update(parsed)
+                self.async_set_updated_data(merged)
+                return True
+        return False
 
     def _schedule_next_interval(self) -> None:
         """Apply slight random jitter (±15 min) so polling never hits on the exact second."""

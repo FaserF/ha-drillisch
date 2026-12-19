@@ -59,9 +59,12 @@
       "init": {
         "title": "Drillisch Servicewelt Options",
         "data": {
-          "scan_interval_hours": "Polling interval (hours, default 4h with ±15m anti-ban jitter)",
+          "scan_interval_hours": "Polling interval (hours, default 24h with ±15m anti-ban jitter)",
+          "enable_extended_poll": "Enable separate monthly poll for rarely changing data (invoices, tariff details, options)",
+          "extended_poll_days": "Interval for rarely changing data (days, default 30d)",
           "night_pause": "Pause automatic updates overnight (23:00–06:00, anti-ban protection)",
-          "enable_portal_panel": "Show embedded Servicewelt sidebar panel (Ingress-style)"
+          "enable_portal_panel": "Show embedded Servicewelt sidebar panel (Ingress-style)",
+          "default_panel_path": "Default start page in embedded Servicewelt panel"
         }
       }
     }
@@ -76,6 +79,15 @@
       "billing_cycle_days_remaining": { "name": "Billing cycle days remaining" },
       "monthly_cost": { "name": "Monthly tariff cost" },
       "extra_costs": { "name": "Extra costs" }
+    },
+    "binary_sensor": {
+      "is_throttled": { "name": "Data throttled" },
+      "session_active": { "name": "Session active" },
+      "auto_2fa_enabled": { "name": "Auto 2FA enabled" },
+      "night_pause_active": { "name": "Night pause active" }
+    },
+    "switch": {
+      "night_pause": { "name": "Night pause" }
     },
     "button": {
       "refresh": { "name": "Refresh" }
