@@ -56,6 +56,7 @@ Uses lightweight async `aiohttp` + `BeautifulSoup` parsing (**no headless browse
 ## Entities
 
 ### Sensors
+
 - `data_remaining`, `data_used`, `data_total`, `data_usage_percent` (from `/start`)
 - `contract` (`TIMESTAMP` showing contract start; `contract_end`, `contract_status`, `cancellation_status`, `network`, `billing_type`, `min_contract_term`, `notice_period`, `last_period_extra_costs_eur` as attributes)
 - `extra_costs` — Current period usage fees / **Nutzungsentgelte** (`EUR`, from `/mytariff/costControl`)
@@ -66,9 +67,11 @@ Uses lightweight async `aiohttp` + `BeautifulSoup` parsing (**no headless browse
 - `pin1`, `puk1`, `pin2`, `puk2` — Diagnostic entities (**disabled by default**)
 
 ### Binary Sensors
+
 - `is_throttled` (problem), `session_active` (diagnostic), `auto_2fa_enabled` (diagnostic), `night_pause_active` (diagnostic)
 
 ### Switches & Buttons
+
 - `night_pause` switch (config entity, synced with Options Flow)
 - `refresh` button (respects 60s anti-ban cooldown)
 
