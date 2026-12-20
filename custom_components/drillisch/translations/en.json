@@ -38,6 +38,13 @@
           "password": "Password",
           "totp_secret": "TOTP Secret (Base32, optional)"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
@@ -46,12 +53,16 @@
       "invalid_2fa_code": "Invalid two-factor authentication code.",
       "invalid_base_url": "Custom URL must start with http:// or https://.",
       "invalid_totp_secret": "Invalid Base32 TOTP secret.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This Servicewelt account is already configured.",
       "reauth_successful": "Re-authentication succeeded.",
       "reconfigure_successful": "Configuration updated successfully."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
@@ -71,34 +82,78 @@
   },
   "entity": {
     "sensor": {
-      "data_remaining": { "name": "Data remaining" },
-      "data_used": { "name": "Data used" },
-      "data_total": { "name": "Data allowance" },
-      "data_usage_percent": { "name": "Data usage" },
-      "contract": { "name": "Contract" },
-      "billing_cycle_days_remaining": { "name": "Billing cycle days remaining" },
-      "monthly_cost": { "name": "Monthly tariff cost" },
-      "extra_costs": { "name": "Usage fees" },
-      "account_balance": { "name": "Account balance" },
-      "data_used_last_month": { "name": "Data used last month" },
-      "last_invoice": { "name": "Last invoice" },
-      "sim_type": { "name": "SIM type" },
-      "pin1": { "name": "PIN1" },
-      "puk1": { "name": "PUK1" },
-      "pin2": { "name": "PIN2" },
-      "puk2": { "name": "PUK2" }
+      "data_remaining": {
+        "name": "Data remaining"
+      },
+      "data_used": {
+        "name": "Data used"
+      },
+      "data_total": {
+        "name": "Data allowance"
+      },
+      "data_usage_percent": {
+        "name": "Data usage"
+      },
+      "contract": {
+        "name": "Contract"
+      },
+      "billing_cycle_days_remaining": {
+        "name": "Billing cycle days remaining"
+      },
+      "monthly_cost": {
+        "name": "Monthly tariff cost"
+      },
+      "extra_costs": {
+        "name": "Usage fees"
+      },
+      "account_balance": {
+        "name": "Account balance"
+      },
+      "data_used_last_month": {
+        "name": "Data used last month"
+      },
+      "last_invoice": {
+        "name": "Last invoice"
+      },
+      "sim_type": {
+        "name": "SIM type"
+      },
+      "pin1": {
+        "name": "PIN1"
+      },
+      "puk1": {
+        "name": "PUK1"
+      },
+      "pin2": {
+        "name": "PIN2"
+      },
+      "puk2": {
+        "name": "PUK2"
+      }
     },
     "binary_sensor": {
-      "is_throttled": { "name": "Data throttled" },
-      "session_active": { "name": "Session active" },
-      "auto_2fa_enabled": { "name": "Auto 2FA enabled" },
-      "night_pause_active": { "name": "Night pause active" }
+      "is_throttled": {
+        "name": "Data throttled"
+      },
+      "session_active": {
+        "name": "Session active"
+      },
+      "auto_2fa_enabled": {
+        "name": "Auto 2FA enabled"
+      },
+      "night_pause_active": {
+        "name": "Night pause active"
+      }
     },
     "switch": {
-      "night_pause": { "name": "Night pause" }
+      "night_pause": {
+        "name": "Night pause"
+      }
     },
     "button": {
-      "refresh": { "name": "Refresh" }
+      "refresh": {
+        "name": "Refresh"
+      }
     }
   }
 }
