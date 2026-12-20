@@ -23,6 +23,7 @@ from .const import (
     DEFAULT_BRAND,
     DEFAULT_EXTENDED_POLL_DAYS,
     DEFAULT_SCAN_INTERVAL_HOURS,
+    DOMAIN,
     DRILLISCH_BRANDS,
 )
 from .coordinator import DrillischDataUpdateCoordinator
