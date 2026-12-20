@@ -36,8 +36,6 @@ ha-drillisch repository.
 <!-- readme:docs-end -->
 
 <!-- readme:custom-start -->
-<!-- ha-marketplace:exclude-end -->
-
 Universal Home Assistant custom integration for **all Drillisch Online GmbH "Servicewelt" mobile brands** (including GMX FreePhone, sim.de, winSIM, handyvertrag.de, PremiumSIM, and more).
 
 Uses lightweight async `aiohttp` + `BeautifulSoup` parsing (**no headless browser**) and includes an **authenticated embedded Servicewelt sidebar panel** so you can view and manage your entire contract directly inside Home Assistant.
