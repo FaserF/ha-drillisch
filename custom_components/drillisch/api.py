@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import aiohttp
 
@@ -49,6 +49,19 @@ from .parser import (
 from .totp import generate_totp_code
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def is_login_redirect(status: int, location: str | None, base_url: str) -> bool:
+    """Return True if an HTTP redirect sends the user back to the login or 2FA page."""
+    if status not in (301, 302, 303, 307, 308) or not location:
+        return False
+    resolved = urljoin(base_url, location)
+    base_parts = urlsplit(base_url)
+    loc_parts = urlsplit(resolved)
+    if loc_parts.netloc and base_parts.netloc and loc_parts.netloc != base_parts.netloc:
+        return False
+    path = loc_parts.path.rstrip("/") or "/"
+    return path in ("/", "/login") or path.startswith(("/login/", "/public/login"))
 
 
 class DrillischTwoFactorRequiredError(DrillischAuthError):
@@ -362,30 +375,15 @@ class DrillischApiClient:
             )
         return body
 
-    async def async_proxy_request(
+    async def _proxy_once(
         self,
         method: str,
-        path: str,
+        target: str,
         *,
-        query_string: str = "",
         body: bytes | None = None,
-        content_type: str | None = None,
-    ) -> tuple[int, str, bytes, str | None]:
-        """Proxy an authenticated request for the embedded HA Servicewelt panel."""
-        if not self._authenticated:
-            await self.async_login()
-
-        normalized = path.lstrip("/")
-        if not normalized:
-            normalized = START_PATH.lstrip("/")
-        target = urljoin(self._base_url, normalized)
-        if query_string:
-            target = f"{target}?{query_string}"
-
-        headers = {"User-Agent": DEFAULT_USER_AGENT}
-        if content_type:
-            headers["Content-Type"] = content_type
-
+        headers: dict[str, str],
+    ) -> tuple[int, str, bytes, str | None, str | None]:
+        """Execute a single non-redirect-following proxy request."""
         try:
             async with self.session.request(
                 method,
@@ -400,6 +398,66 @@ class DrillischApiClient:
                     "Content-Type", "application/octet-stream"
                 )
                 location = resp.headers.get("Location")
-                return resp.status, resp_ctype, resp_body, location
+                disposition = resp.headers.get("Content-Disposition")
+                return resp.status, resp_ctype, resp_body, location, disposition
         except (TimeoutError, aiohttp.ClientError) as err:
             raise DrillischConnectionError(f"Portal proxy failed: {err}") from err
+
+    async def async_proxy_request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query_string: str = "",
+        body: bytes | None = None,
+        content_type: str | None = None,
+    ) -> tuple[int, str, bytes, str | None, str | None]:
+        """Proxy an authenticated request for the embedded HA Servicewelt panel.
+
+        Automatically re-authenticates once when the upstream session cookie has
+        expired (302 to ``/`` or login HTML body), preventing iframe redirect loops.
+        """
+        if not self._authenticated:
+            await self.async_login()
+
+        normalized = path.lstrip("/")
+        if not normalized:
+            normalized = START_PATH.lstrip("/")
+        target = urljoin(self._base_url, normalized)
+        if query_string:
+            target = f"{target}?{query_string}"
+
+        headers = {"User-Agent": DEFAULT_USER_AGENT}
+        if content_type:
+            headers["Content-Type"] = content_type
+
+        status, resp_ctype, resp_body, location, disposition = await self._proxy_once(
+            method, target, body=body, headers=headers
+        )
+
+        needs_relogin = is_login_redirect(status, location, self._base_url)
+        if not needs_relogin and status == 200 and "text/html" in resp_ctype.lower():
+            preview = resp_body.decode("utf-8", errors="ignore")
+            needs_relogin = is_login_page(preview) or is_2fa_page(preview)
+
+        if needs_relogin:
+            _LOGGER.debug(
+                "Portal proxy detected expired session on /%s; re-authenticating once",
+                normalized,
+            )
+            self._authenticated = False
+            await self.async_login()
+            (
+                status,
+                resp_ctype,
+                resp_body,
+                location,
+                disposition,
+            ) = await self._proxy_once(method, target, body=body, headers=headers)
+            if is_login_redirect(status, location, self._base_url):
+                self._authenticated = False
+                raise DrillischAuthError(
+                    "Servicewelt redirected to login after re-authentication"
+                )
+
+        return status, resp_ctype, resp_body, location, disposition

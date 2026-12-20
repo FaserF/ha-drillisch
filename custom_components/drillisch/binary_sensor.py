@@ -38,7 +38,9 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[DrillischBinarySensorDescription, ...] = (
         translation_key="is_throttled",
         device_class=BinarySensorDeviceClass.PROBLEM,
         icon="mdi:speedometer-slow",
-        value_fn=lambda _coord, _entry, c: c.is_throttled,
+        value_fn=lambda _coord, _entry, c: (
+            c.is_throttled if c.is_throttled is not None else False
+        ),
     ),
     DrillischBinarySensorDescription(
         key="session_active",

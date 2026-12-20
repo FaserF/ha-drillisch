@@ -42,3 +42,82 @@ def test_rewrite_css_paths_rewrites_root_relative_urls() -> None:
     assert b"url(/api/drillisch/portal/e1/t1/img/bg.png)" in out
     assert b"url('/api/drillisch/portal/e1/t1/fonts/a.woff2')" in out
     assert b"url(https://cdn.example/x.png)" in out
+
+
+def test_is_login_redirect_detection() -> None:
+    from custom_components.drillisch.api import is_login_redirect
+
+    base = "https://service.freephone.gmx.net/"
+    assert is_login_redirect(302, "https://service.freephone.gmx.net/", base) is True
+    assert is_login_redirect(302, "/", base) is True
+    assert is_login_redirect(302, "/login/2fa", base) is True
+    assert is_login_redirect(302, "/public/login_check", base) is True
+    assert is_login_redirect(302, "/mytariff/overview", base) is False
+    assert is_login_redirect(200, "/", base) is False
+    assert is_login_redirect(302, "https://other.example/", base) is False
+
+
+async def test_portal_proxy_breaks_self_redirect_loop() -> None:
+    from types import SimpleNamespace
+
+    from custom_components.drillisch.portal_proxy import DrillischPortalProxyView
+
+    class _FakeClient:
+        base_url = "https://service.freephone.gmx.net/"
+
+        async def async_proxy_request(self, *_a, **_kw):
+            return 302, "text/html", b"", "https://service.freephone.gmx.net/", None
+
+    class _FakeEntry:
+        runtime_data = SimpleNamespace(client=_FakeClient())
+
+    class _FakeConfigEntries:
+        def async_get_entry(self, _entry_id: str):
+            return _FakeEntry()
+
+    hass = SimpleNamespace(
+        data={"drillisch_portal_tokens": {"e1": "tok"}},
+        config_entries=_FakeConfigEntries(),
+    )
+    req = SimpleNamespace(method="GET", headers={}, query_string="")
+    view = DrillischPortalProxyView(hass)  # type: ignore[arg-type]
+    resp = await view._handle(req, "e1", "tok", "start")  # type: ignore[arg-type]
+    assert resp.status == 401
+    assert "Location" not in resp.headers
+    assert "Sitzung abgelaufen" in (resp.text or "")
+
+
+async def test_portal_proxy_forwards_content_disposition_for_pdf() -> None:
+    from types import SimpleNamespace
+
+    from custom_components.drillisch.portal_proxy import DrillischPortalProxyView
+
+    class _FakeClient:
+        base_url = "https://service.freephone.gmx.net/"
+
+        async def async_proxy_request(self, *_a, **_kw):
+            return (
+                200,
+                "application/pdf",
+                b"%PDF-1.4",
+                None,
+                'attachment; filename="rechnung.pdf"',
+            )
+
+    class _FakeEntry:
+        runtime_data = SimpleNamespace(client=_FakeClient())
+
+    class _FakeConfigEntries:
+        def async_get_entry(self, _entry_id: str):
+            return _FakeEntry()
+
+    hass = SimpleNamespace(
+        data={"drillisch_portal_tokens": {"e1": "tok"}},
+        config_entries=_FakeConfigEntries(),
+    )
+    req = SimpleNamespace(method="GET", headers={}, query_string="")
+    view = DrillischPortalProxyView(hass)  # type: ignore[arg-type]
+    resp = await view._handle(req, "e1", "tok", "mytariff/invoice/showPDF/123")  # type: ignore[arg-type]
+    assert resp.status == 200
+    assert resp.content_type == "application/pdf"
+    assert resp.headers["Content-Disposition"] == 'attachment; filename="rechnung.pdf"'

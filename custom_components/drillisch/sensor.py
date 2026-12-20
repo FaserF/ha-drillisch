@@ -309,6 +309,78 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
+def build_scoped_attributes(
+    key: str,
+    contract: DrillischContract,
+    mb_fn: Callable[[DrillischContract], float | None] | None = None,
+) -> dict[str, Any]:
+    """Return clean, scoped extra_state_attributes for a specific sensor key."""
+    attrs: dict[str, Any] = {"contract_id": contract.contract_id}
+    if mb_fn is not None:
+        mb = mb_fn(contract)
+        if contract.tariff_name:
+            attrs["tariff_name"] = contract.tariff_name
+        if mb is not None:
+            attrs["value_mb"] = round(mb, 2)
+            attrs["value_gb"] = round(mb / 1024.0, 3)
+            attrs["value_formatted"] = format_data_volume_detailed(mb)
+        if contract.is_throttled is not None:
+            attrs["is_throttled"] = contract.is_throttled
+        return attrs
+
+    if key == "contract":
+        for attr_name, value in (
+            ("tariff_name", contract.tariff_name),
+            ("phone_number", contract.phone_number),
+            ("customer_number", contract.customer_number),
+            ("contract_status", contract.status),
+            (
+                "contract_start",
+                contract.contract_start.isoformat()
+                if contract.contract_start
+                else None,
+            ),
+            (
+                "contract_end",
+                contract.contract_end.isoformat() if contract.contract_end else None,
+            ),
+            ("cancellation_status", contract.cancellation_status),
+            (
+                "cancellation_date",
+                contract.cancellation_date.isoformat()
+                if contract.cancellation_date
+                else None,
+            ),
+            ("days_till_cancellation", contract.days_till_cancellation),
+            ("network", contract.network),
+            ("billing_type", contract.billing_type),
+            ("min_contract_term", contract.min_contract_term),
+            ("notice_period", contract.notice_period),
+        ):
+            if value is not None:
+                attrs[attr_name] = value
+        return attrs
+
+    if key == "extra_costs":
+        if contract.last_period_extra_costs_eur is not None:
+            attrs["last_period_extra_costs_eur"] = contract.last_period_extra_costs_eur
+        return attrs
+
+    if key == "last_invoice":
+        if contract.last_invoice_pdf_path:
+            attrs["last_invoice_pdf_path"] = contract.last_invoice_pdf_path
+        return attrs
+
+    if key == "sim_type":
+        if contract.sim_role:
+            attrs["sim_role"] = contract.sim_role
+        if contract.esim_status:
+            attrs["esim_status"] = contract.esim_status
+        return attrs
+
+    return attrs
+
+
 class DrillischSensorEntity(
     CoordinatorEntity[DrillischDataUpdateCoordinator], SensorEntity
 ):
@@ -364,51 +436,8 @@ class DrillischSensorEntity(
         contract = self._contract
         if contract is None:
             return {}
-        attrs: dict[str, Any] = {
-            "contract_id": contract.contract_id,
-        }
-        if contract.tariff_name:
-            attrs["tariff_name"] = contract.tariff_name
-        if contract.phone_number:
-            attrs["phone_number"] = contract.phone_number
-        if contract.is_throttled is not None:
-            attrs["is_throttled"] = contract.is_throttled
-        if self.entity_description.mb_fn is not None:
-            mb = self.entity_description.mb_fn(contract)
-            if mb is not None:
-                attrs["value_mb"] = round(mb, 2)
-                attrs["value_gb"] = round(mb / 1024.0, 3)
-                attrs["value_formatted"] = format_data_volume_detailed(mb)
-        if contract.status:
-            attrs["contract_status"] = contract.status
-        if contract.contract_start:
-            attrs["contract_start"] = contract.contract_start.isoformat()
-        if contract.contract_end:
-            attrs["contract_end"] = contract.contract_end.isoformat()
-        if contract.cancellation_status:
-            attrs["cancellation_status"] = contract.cancellation_status
-        if contract.cancellation_date:
-            attrs["cancellation_date"] = contract.cancellation_date.isoformat()
-        if contract.days_till_cancellation is not None:
-            attrs["days_till_cancellation"] = contract.days_till_cancellation
-        if contract.billing_cycle_start:
-            attrs["billing_cycle_start"] = contract.billing_cycle_start.isoformat()
-        if contract.billing_cycle_end:
-            attrs["billing_cycle_end"] = contract.billing_cycle_end.isoformat()
-        if contract.network:
-            attrs["network"] = contract.network
-        if contract.billing_type:
-            attrs["billing_type"] = contract.billing_type
-        if contract.min_contract_term:
-            attrs["min_contract_term"] = contract.min_contract_term
-        if contract.notice_period:
-            attrs["notice_period"] = contract.notice_period
-        if contract.last_period_extra_costs_eur is not None:
-            attrs["last_period_extra_costs_eur"] = contract.last_period_extra_costs_eur
-        if contract.last_invoice_pdf_path:
-            attrs["last_invoice_pdf_path"] = contract.last_invoice_pdf_path
-        if contract.sim_role:
-            attrs["sim_role"] = contract.sim_role
-        if contract.esim_status:
-            attrs["esim_status"] = contract.esim_status
-        return attrs
+        return build_scoped_attributes(
+            self.entity_description.key,
+            contract,
+            self.entity_description.mb_fn,
+        )

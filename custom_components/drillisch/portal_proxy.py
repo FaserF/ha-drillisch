@@ -25,7 +25,7 @@ from .const import (
     PORTAL_PROXY_URL_PREFIX,
     START_PATH,
 )
-from .exceptions import DrillischError
+from .exceptions import DrillischAuthError, DrillischError
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,12 +37,20 @@ _CSS_URL_RE = re.compile(
     rb'(?P<prefix>url\(\s*["\']?)/(?!/)',
     re.IGNORECASE,
 )
-_STRIP_RESPONSE_HEADERS = frozenset(
-    {
-        "x-frame-options",
-        "content-security-policy",
-        "content-security-policy-report-only",
-    }
+
+_REAUTH_NOTICE_HTML = (
+    "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'>"
+    "<title>Servicewelt – Anmeldung erforderlich</title>"
+    "<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:12vh auto;"
+    "padding:24px;color:#1f2937;background:#f8fafc;border-radius:12px;"
+    "border:1px solid #e2e8f0}h1{font-size:1.25rem;margin-top:0}"
+    "p{line-height:1.5;color:#475569}</style></head><body>"
+    "<h1>Servicewelt-Sitzung abgelaufen</h1>"
+    "<p>Die automatische Neuanmeldung war nicht möglich. Bitte melde dich in "
+    "Home Assistant unter <strong>Einstellungen → Geräte &amp; Dienste → "
+    "Drillisch Servicewelt</strong> erneut an (oder hinterlege deinen Base32-"
+    "2FA-Einrichtungsschlüssel für dauerhafte automatische Anmeldung).</p>"
+    "</body></html>"
 )
 
 
@@ -109,12 +117,26 @@ class DrillischPortalProxyView(HomeAssistantView):
         )
         content_type = request.headers.get("Content-Type")
         try:
-            status, resp_ctype, resp_body, location = await client.async_proxy_request(
+            (
+                status,
+                resp_ctype,
+                resp_body,
+                location,
+                disposition,
+            ) = await client.async_proxy_request(
                 request.method,
                 path,
                 query_string=request.query_string,
                 body=body,
                 content_type=content_type,
+            )
+        except DrillischAuthError as err:
+            _LOGGER.warning("Portal proxy authentication required: %s", err)
+            return web.Response(
+                status=401,
+                text=_REAUTH_NOTICE_HTML,
+                content_type="text/html",
+                charset="utf-8",
             )
         except DrillischError as err:
             _LOGGER.debug("Portal proxy error: %s", err)
@@ -122,14 +144,40 @@ class DrillischPortalProxyView(HomeAssistantView):
 
         proxy_base = f"{PORTAL_PROXY_URL_PREFIX}/{entry_id}/{token}"
         headers: dict[str, str] = {}
+        if disposition:
+            headers["Content-Disposition"] = disposition
         if location:
             if location.startswith(client.base_url):
-                rel = location[len(client.base_url) :]
-                headers["Location"] = f"{proxy_base}/{rel}"
+                rel = location[len(client.base_url) :].lstrip("/")
+                rewritten_loc = (
+                    f"{proxy_base}/{rel}" if rel else f"{proxy_base}{START_PATH}"
+                )
             elif location.startswith("/"):
-                headers["Location"] = f"{proxy_base}{location}"
+                rewritten_loc = (
+                    f"{proxy_base}{location}"
+                    if location != "/"
+                    else f"{proxy_base}{START_PATH}"
+                )
             else:
-                headers["Location"] = location
+                rewritten_loc = location
+
+            # Loop breaker: never redirect a request straight back to itself
+            current_path = (
+                f"{proxy_base}/{(path.lstrip('/') or START_PATH.lstrip('/'))}"
+            )
+            if status in (301, 302, 303, 307, 308) and (
+                rewritten_loc.rstrip("/") == current_path.rstrip("/")
+            ):
+                _LOGGER.warning(
+                    "Portal proxy broke self-redirect loop on %s", current_path
+                )
+                return web.Response(
+                    status=401,
+                    text=_REAUTH_NOTICE_HTML,
+                    content_type="text/html",
+                    charset="utf-8",
+                )
+            headers["Location"] = rewritten_loc
 
         ctype_lower = resp_ctype.lower()
         if "text/html" in ctype_lower:
