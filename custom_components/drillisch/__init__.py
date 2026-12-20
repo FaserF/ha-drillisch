@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+import logging
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
@@ -23,6 +26,8 @@ from .const import (
     DRILLISCH_BRANDS,
 )
 from .coordinator import DrillischDataUpdateCoordinator
+
+_LOGGER = logging.getLogger(__name__)
 from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
 
 PLATFORMS: list[Platform] = [
@@ -73,7 +78,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
         enable_extended_poll=enable_extended_poll,
         extended_poll_days=extended_poll_days,
     )
-    await coordinator.async_config_entry_first_refresh()
+    startup_timeout = float(entry.options.get("startup_timeout", 8.0))
+    try:
+        await asyncio.wait_for(
+            coordinator.async_config_entry_first_refresh(), timeout=startup_timeout
+        )
+    except TimeoutError:
+        _LOGGER.info(
+            "Drillisch initial refresh exceeded %.1fs budget; proceeding with startup and refreshing in background",
+            startup_timeout,
+        )
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
