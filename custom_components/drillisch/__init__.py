@@ -80,31 +80,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
         extended_poll_days=extended_poll_days,
         defer_extended_once=True,
     )
-    startup_timeout = float(entry.options.get("startup_timeout", 20.0))
-    try:
-        await asyncio.wait_for(
-            coordinator.async_config_entry_first_refresh(), timeout=startup_timeout
-        )
-    except TimeoutError:
-        _LOGGER.info(
-            "Drillisch initial refresh exceeded %.1fs budget; proceeding with startup and refreshing in background",
-            startup_timeout,
-        )
-        entry.async_create_background_task(
-            hass,
-            coordinator.async_refresh(),
-            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
-        )
-
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    if enable_extended_poll and coordinator.data:
-        entry.async_create_background_task(
-            hass,
-            coordinator.async_refresh_extended(),
-            f"{DOMAIN}_extended_refresh_{entry.entry_id}",
-        )
+    async def _async_deferred_refresh() -> None:
+        from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+
+        if not hass.is_running:
+            started = asyncio.Event()
+            unsub = hass.bus.async_listen_once(
+                EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+            )
+            try:
+                await asyncio.wait_for(started.wait(), timeout=120)
+            except TimeoutError:
+                unsub()
+            jitter = 1.0 + (hash(entry.entry_id) % 140) / 10.0
+            await asyncio.sleep(jitter)
+        await coordinator.async_refresh()
+        if enable_extended_poll and coordinator.data:
+            await coordinator.async_refresh_extended()
+
+    entry.async_create_background_task(
+        hass,
+        _async_deferred_refresh(),
+        f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+    )
 
     if entry.options.get(CONF_ENABLE_PORTAL_PANEL, True):
         async_register_portal_panel(hass, entry)
