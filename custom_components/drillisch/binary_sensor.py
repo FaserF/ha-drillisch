@@ -78,7 +78,7 @@ async def async_setup_entry(
     coordinator: DrillischDataUpdateCoordinator = entry.runtime_data
     entities = [
         DrillischBinarySensorEntity(coordinator, entry, contract_id, description)
-        for contract_id in coordinator.data
+        for contract_id in (coordinator.data or {})
         for description in BINARY_SENSOR_DESCRIPTIONS
     ]
     async_add_entities(entities)

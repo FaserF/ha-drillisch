@@ -88,11 +88,13 @@ class DrillischDataUpdateCoordinator(
         night_pause: bool = True,
         enable_extended_poll: bool = True,
         extended_poll_days: int = DEFAULT_EXTENDED_POLL_DAYS,
+        defer_extended_once: bool = False,
     ) -> None:
         self._base_interval_seconds = max(scan_interval_hours, 1) * 3600
         self._night_pause = night_pause
         self._enable_extended_poll = enable_extended_poll
         self._extended_poll_days = max(extended_poll_days, 1)
+        self._defer_extended_once = defer_extended_once
         self._last_extended_poll_monotonic = 0.0
         self._consecutive_rate_limits = 0
         self._backoff_until_monotonic = 0.0
@@ -119,10 +121,31 @@ class DrillischDataUpdateCoordinator(
         """Return True when the monthly/rarely-used Tier-2 poll is due."""
         if not self._enable_extended_poll:
             return False
+        if self._defer_extended_once:
+            return False
         if self._last_extended_poll_monotonic <= 0:
             return True
         elapsed = time.monotonic() - self._last_extended_poll_monotonic
         return elapsed >= self._extended_poll_days * 86400
+
+    async def async_refresh_extended(self) -> None:
+        """Run the Tier-2 extended subpage poll in the background after startup."""
+        self._defer_extended_once = False
+        if not self._enable_extended_poll:
+            return
+        try:
+            account = await self.client.async_get_account(include_extended=True)
+        except (
+            DrillischAuthError,
+            DrillischConnectionError,
+            DrillischParseError,
+            DrillischRateLimitError,
+        ) as err:
+            _LOGGER.debug("Deferred Tier-2 extended refresh skipped: %s", err)
+            return
+        if account.contracts:
+            self._last_extended_poll_monotonic = time.monotonic()
+            self.async_set_updated_data(account.contracts)
 
     async def async_ingest_live_page(self, path: str, html: str) -> bool:
         """Passively parse HTML fetched by the embedded Web UI to update HA state.

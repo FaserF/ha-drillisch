@@ -27,7 +27,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             DrillischNightPauseSwitch(coordinator, entry, contract_id)
-            for contract_id in coordinator.data
+            for contract_id in (coordinator.data or {})
         ]
     )
 

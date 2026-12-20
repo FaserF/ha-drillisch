@@ -27,9 +27,9 @@ from .const import (
     DRILLISCH_BRANDS,
 )
 from .coordinator import DrillischDataUpdateCoordinator
+from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
 
 _LOGGER = logging.getLogger(__name__)
-from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -78,8 +78,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
         night_pause=night_pause,
         enable_extended_poll=enable_extended_poll,
         extended_poll_days=extended_poll_days,
+        defer_extended_once=True,
     )
-    startup_timeout = float(entry.options.get("startup_timeout", 8.0))
+    startup_timeout = float(entry.options.get("startup_timeout", 20.0))
     try:
         await asyncio.wait_for(
             coordinator.async_config_entry_first_refresh(), timeout=startup_timeout
@@ -97,6 +98,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    if enable_extended_poll and coordinator.data:
+        entry.async_create_background_task(
+            hass,
+            coordinator.async_refresh_extended(),
+            f"{DOMAIN}_extended_refresh_{entry.entry_id}",
+        )
 
     if entry.options.get(CONF_ENABLE_PORTAL_PANEL, True):
         async_register_portal_panel(hass, entry)

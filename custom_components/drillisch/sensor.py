@@ -300,7 +300,7 @@ async def async_setup_entry(
     """Set up Drillisch sensors from a config entry."""
     coordinator: DrillischDataUpdateCoordinator = entry.runtime_data
     entities: list[DrillischSensorEntity] = []
-    for contract_id, contract in coordinator.data.items():
+    for contract_id, contract in (coordinator.data or {}).items():
         for description in SENSOR_DESCRIPTIONS:
             if description.exists_fn(contract):
                 entities.append(
