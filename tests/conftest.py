@@ -5,6 +5,14 @@ from __future__ import annotations
 import sys
 import types
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def configure_event_loop() -> None:
+    """Override pytest-homeassistant-custom-component's async fixture for sync/unit tests."""
+    return
+
 
 def _install_ha_stubs() -> None:
     if "homeassistant" in sys.modules:
