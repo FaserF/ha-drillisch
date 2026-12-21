@@ -29,6 +29,7 @@ from .const import (
 from .coordinator import DrillischDataUpdateCoordinator
 from .frontend.panel import async_setup_panel
 from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
+from .standalone_pwa import async_register_standalone_pwa
 from .ws_api import async_register_ws_api
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,6 +111,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
     )
 
     async_register_ws_api(hass)
+    await async_register_standalone_pwa(hass)
     if entry.options.get(CONF_ENABLE_PORTAL_PANEL, True):
         async_register_portal_panel(hass, entry)
         entry.async_on_unload(await async_setup_panel(hass, show_in_sidebar=True))

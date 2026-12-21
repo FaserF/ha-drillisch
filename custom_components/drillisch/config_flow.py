@@ -35,10 +35,14 @@ from .const import (
     CONF_BASE_URL,
     CONF_BRAND,
     CONF_DEFAULT_PANEL_PATH,
+    CONF_DEFAULT_UI_MODE,
     CONF_ENABLE_EXTENDED_POLL,
     CONF_ENABLE_PORTAL_PANEL,
+    CONF_ENABLE_STANDALONE_PWA,
     CONF_EXTENDED_POLL_DAYS,
     CONF_NIGHT_PAUSE,
+    CONF_PWA_AUTH_MODE,
+    CONF_PWA_OIDC_ISSUER,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOTP_CODE,
     CONF_TOTP_SECRET,
@@ -46,10 +50,13 @@ from .const import (
     DEFAULT_BRAND,
     DEFAULT_EXTENDED_POLL_DAYS,
     DEFAULT_SCAN_INTERVAL_HOURS,
+    DEFAULT_UI_MODE,
     DOMAIN,
     DRILLISCH_BRANDS,
     PANEL_START_PAGES,
     START_PATH,
+    UI_MODE_MODERN,
+    UI_MODE_OFFICIAL,
 )
 from .exceptions import (
     DrillischAuthError,
@@ -428,6 +435,53 @@ class DrillischOptionsFlow(OptionsFlow):
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     ),
+                    vol.Required(
+                        CONF_DEFAULT_UI_MODE,
+                        default=str(
+                            self.config_entry.options.get(
+                                CONF_DEFAULT_UI_MODE, DEFAULT_UI_MODE
+                            )
+                        ),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value=UI_MODE_MODERN, label="Modern (Auto UI)"),
+                                SelectOptionDict(value=UI_MODE_OFFICIAL, label="Official Portal"),
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_ENABLE_STANDALONE_PWA,
+                        default=bool(
+                            self.config_entry.options.get(
+                                CONF_ENABLE_STANDALONE_PWA, False
+                            )
+                        ),
+                    ): bool,
+                    vol.Optional(
+                        CONF_PWA_AUTH_MODE,
+                        default=str(
+                            self.config_entry.options.get(
+                                CONF_PWA_AUTH_MODE, "ingress_only"
+                            )
+                        ),
+                    ): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[
+                                SelectOptionDict(value="ingress_only", label="HA Ingress Only (Safest)"),
+                                SelectOptionDict(value="oidc", label="OIDC (HA OIDC Server / oauth2-proxy)"),
+                                SelectOptionDict(value="none", label="No Auth (Local Trusted Only)"),
+                            ],
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_PWA_OIDC_ISSUER,
+                        default=str(
+                            self.config_entry.options.get(CONF_PWA_OIDC_ISSUER, "")
+                        ),
+                    ): TextSelector(TextSelectorConfig(type=TextSelectorType.URL)),
                 }
             ),
         )
