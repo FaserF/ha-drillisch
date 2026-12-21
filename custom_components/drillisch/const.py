@@ -67,8 +67,8 @@ APP_USER_AGENT_HEADER = "X-App-User-Agent"
 APP_USER_AGENT_VALUE = "ServiceWorldAndroid/1.0"
 
 PORTAL_PROXY_URL_PREFIX = "/api/drillisch/portal"
-PANEL_URL_PATH = "drillisch-servicewelt"
-PANEL_TITLE = "Servicewelt"
+PANEL_URL_PATH = "drillisch"
+PANEL_TITLE = "Drillisch Servicewelt"
 PANEL_ICON = "mdi:cellphone-cog"
 
 
