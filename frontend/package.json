@@ -1,0 +1,17 @@
+{
+  "name": "drillisch-panel",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build -c vite.panel.config.ts"
+  },
+  "dependencies": {
+    "@faserf/ha-ui": "^7.0.0"
+  },
+  "devDependencies": {
+    "@faserf/toolchain": "^7.0.0"
+  }
+}

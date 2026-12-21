@@ -27,7 +27,9 @@ from .const import (
     DRILLISCH_BRANDS,
 )
 from .coordinator import DrillischDataUpdateCoordinator
+from .frontend.panel import async_setup_panel
 from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
+from .ws_api import async_register_ws_api
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -107,8 +109,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
         f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
     )
 
+    async_register_ws_api(hass)
     if entry.options.get(CONF_ENABLE_PORTAL_PANEL, True):
         async_register_portal_panel(hass, entry)
+        entry.async_on_unload(await async_setup_panel(hass, show_in_sidebar=True))
 
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True

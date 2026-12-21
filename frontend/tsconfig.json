@@ -1,0 +1,8 @@
+{
+  "extends": "@faserf/toolchain/tsconfig/lit.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": ["panel/src/**/*.ts"]
+}
