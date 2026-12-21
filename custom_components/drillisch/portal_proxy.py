@@ -6,6 +6,7 @@ import hmac
 import logging
 import re
 import secrets
+from typing import Any
 
 from aiohttp import web
 from homeassistant.components.frontend import (
@@ -40,17 +41,23 @@ _CSS_URL_RE = re.compile(
 
 _REAUTH_NOTICE_HTML = (
     "<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'>"
+    "<meta name='viewport' content='width=device-width,initial-scale=1'>"
     "<title>Servicewelt – Anmeldung erforderlich</title>"
-    "<style>body{font-family:system-ui,sans-serif;max-width:520px;margin:12vh auto;"
-    "padding:24px;color:#1f2937;background:#f8fafc;border-radius:12px;"
-    "border:1px solid #e2e8f0}h1{font-size:1.25rem;margin-top:0}"
-    "p{line-height:1.5;color:#475569}</style></head><body>"
+    "<style>:root{color-scheme:light dark;--bg:oklch(98% 0.004 260);--surface:oklch(100% 0 0);"
+    "--text:oklch(20% 0.015 260);--muted:oklch(45% 0.015 260);--border:oklch(88% 0.008 260)}"
+    "@media(prefers-color-scheme:dark){:root{--bg:oklch(14% 0.012 260);--surface:oklch(19% 0.014 260);"
+    "--text:oklch(95% 0.006 260);--muted:oklch(72% 0.012 260);--border:oklch(28% 0.016 260)}}"
+    "body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);"
+    "margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}"
+    "main{max-width:520px;padding:24px;background:var(--surface);border-radius:16px;"
+    "border:1px solid var(--border)}h1{font-size:1.25rem;margin-top:0}"
+    "p{line-height:1.55;color:var(--muted);margin-bottom:0}</style></head><body><main>"
     "<h1>Servicewelt-Sitzung abgelaufen</h1>"
     "<p>Die automatische Neuanmeldung war nicht möglich. Bitte melde dich in "
     "Home Assistant unter <strong>Einstellungen → Geräte &amp; Dienste → "
     "Drillisch Servicewelt</strong> erneut an (oder hinterlege deinen Base32-"
     "2FA-Einrichtungsschlüssel für dauerhafte automatische Anmeldung).</p>"
-    "</body></html>"
+    "</main></body></html>"
 )
 
 
@@ -82,7 +89,7 @@ class DrillischPortalProxyView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self._hass = hass
 
-    def _get_coordinator(self, entry_id: str):
+    def _get_coordinator(self, entry_id: str) -> Any:
         entry = self._hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.runtime_data is None:
             return None
