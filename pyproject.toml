@@ -6,6 +6,9 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[tool.ruff]
+extend = ".github/faserf/ruff.toml"
+
 [tool.pytest.ini_options]
 pythonpath = [".", "scripts"]
 asyncio_mode = "auto"
