@@ -29,6 +29,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .api import DrillischApiClient, DrillischTwoFactorRequiredError
 from .const import (
     CONF_BACKUP_CODE,
@@ -91,7 +92,7 @@ def _brand_display_name(brand: str, base_url: str) -> str:
     return base_url.removeprefix("https://").removeprefix("http://").rstrip("/")
 
 
-class DrillischConfigFlow(ConfigFlow, domain=DOMAIN):
+class DrillischConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle config flow for Drillisch Servicewelt."""
 
     VERSION = 1
@@ -351,7 +352,7 @@ class DrillischConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
-class DrillischOptionsFlow(OptionsFlow):
+class DrillischOptionsFlow(BaseOptionsFlow):
     """Handle options flow for scan interval and embedded Servicewelt panel."""
 
     async def async_step_init(
