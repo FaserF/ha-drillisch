@@ -136,14 +136,12 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     key = f"{DOMAIN}_ws_registered"
     if hass.data.get(key):
         return
-    from homeassistant.components import websocket_api
     import voluptuous as vol
+    from homeassistant.components import websocket_api
     from homeassistant.core import callback
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command(
-        {vol.Required("type"): "drillisch/portal_info"}
-    )
+    @websocket_api.websocket_command({vol.Required("type"): "drillisch/portal_info"})
     @callback
     def ws_portal_info(
         inner_hass: HomeAssistant,
@@ -153,9 +151,7 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
         connection.send_result(msg["id"], build_portal_info_payload(inner_hass))
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command(
-        {vol.Required("type"): "drillisch/contracts"}
-    )
+    @websocket_api.websocket_command({vol.Required("type"): "drillisch/contracts"})
     @callback
     def ws_contracts(
         inner_hass: HomeAssistant,
@@ -223,9 +219,7 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
         connection.send_result(msg["id"], {"path": path, **ast})
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command(
-        {vol.Required("type"): "drillisch/refresh"}
-    )
+    @websocket_api.websocket_command({vol.Required("type"): "drillisch/refresh"})
     @websocket_api.async_response
     async def ws_refresh(
         inner_hass: HomeAssistant,
