@@ -28,7 +28,9 @@ def _iso(val: date | None) -> str | None:
     return val.isoformat() if val is not None else None
 
 
-def serialize_contract_public(entry_id: str, title: str, brand: str, c: Any) -> dict[str, Any]:
+def serialize_contract_public(
+    entry_id: str, title: str, brand: str, c: Any
+) -> dict[str, Any]:
     """Serialize non-sensitive contract fields (PIN/PUK/customer_number omitted)."""
     return {
         "entry_id": entry_id,
@@ -100,7 +102,9 @@ def build_portal_info_payload(hass: HomeAssistant) -> dict[str, Any]:
                 "entry_id": entry.entry_id,
                 "title": entry.title,
                 "brand": str(entry.data.get(CONF_BRAND, DEFAULT_BRAND)),
-                "default_ui_mode": str(entry.options.get(CONF_DEFAULT_UI_MODE, DEFAULT_UI_MODE)),
+                "default_ui_mode": str(
+                    entry.options.get(CONF_DEFAULT_UI_MODE, DEFAULT_UI_MODE)
+                ),
                 "portal_url": f"{PORTAL_PROXY_URL_PREFIX}/{entry.entry_id}/{token}{normalized_start}",
             }
         )
@@ -121,7 +125,9 @@ def build_contracts_payload(hass: HomeAssistant) -> dict[str, list[dict[str, Any
             continue
         brand = str(entry.data.get(CONF_BRAND, DEFAULT_BRAND))
         for c in data.values():
-            contracts.append(serialize_contract_public(entry.entry_id, entry.title, brand, c))
+            contracts.append(
+                serialize_contract_public(entry.entry_id, entry.title, brand, c)
+            )
     return {"contracts": contracts}
 
 
@@ -134,7 +140,9 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     from homeassistant.core import callback
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command({websocket_api.vol.Required("type"): "drillisch/portal_info"})
+    @websocket_api.websocket_command(
+        {websocket_api.vol.Required("type"): "drillisch/portal_info"}
+    )
     @callback
     def ws_portal_info(
         inner_hass: HomeAssistant,
@@ -144,7 +152,9 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
         connection.send_result(msg["id"], build_portal_info_payload(inner_hass))
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command({websocket_api.vol.Required("type"): "drillisch/contracts"})
+    @websocket_api.websocket_command(
+        {websocket_api.vol.Required("type"): "drillisch/contracts"}
+    )
     @callback
     def ws_contracts(
         inner_hass: HomeAssistant,
@@ -197,18 +207,24 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
             return
         path = "/" + str(msg.get("path") or START_PATH).lstrip("/")
         try:
-            status, ctype, body, _loc, _disp = await coord.client.async_proxy_request("GET", path)
+            status, ctype, body, _loc, _disp = await coord.client.async_proxy_request(
+                "GET", path
+            )
         except DrillischError as err:
             connection.send_error(msg["id"], "fetch_failed", str(err))
             return
         if status >= 400 or "text/html" not in ctype.lower():
-            connection.send_error(msg["id"], "unsupported_content", f"HTTP {status} ({ctype})")
+            connection.send_error(
+                msg["id"], "unsupported_content", f"HTTP {status} ({ctype})"
+            )
             return
         ast = html_to_portal_ast(body.decode("utf-8", errors="replace"), base_path=path)
         connection.send_result(msg["id"], {"path": path, **ast})
 
     @websocket_api.require_admin
-    @websocket_api.websocket_command({websocket_api.vol.Required("type"): "drillisch/refresh"})
+    @websocket_api.websocket_command(
+        {websocket_api.vol.Required("type"): "drillisch/refresh"}
+    )
     @websocket_api.async_response
     async def ws_refresh(
         inner_hass: HomeAssistant,
@@ -221,6 +237,12 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
                 await coord.async_request_refresh()
         connection.send_result(msg["id"], {"ok": True})
 
-    for cmd in (ws_portal_info, ws_contracts, ws_contract_secrets, ws_portal_page, ws_refresh):
+    for cmd in (
+        ws_portal_info,
+        ws_contracts,
+        ws_contract_secrets,
+        ws_portal_page,
+        ws_refresh,
+    ):
         websocket_api.async_register_command(hass, cmd)
     hass.data[key] = True

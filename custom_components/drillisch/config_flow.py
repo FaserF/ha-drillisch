@@ -446,8 +446,12 @@ class DrillischOptionsFlow(BaseOptionsFlow):
                     ): SelectSelector(
                         SelectSelectorConfig(
                             options=[
-                                SelectOptionDict(value=UI_MODE_MODERN, label="Modern (Auto UI)"),
-                                SelectOptionDict(value=UI_MODE_OFFICIAL, label="Official Portal"),
+                                SelectOptionDict(
+                                    value=UI_MODE_MODERN, label="Modern (Auto UI)"
+                                ),
+                                SelectOptionDict(
+                                    value=UI_MODE_OFFICIAL, label="Official Portal"
+                                ),
                             ],
                             mode=SelectSelectorMode.DROPDOWN,
                         )
@@ -470,9 +474,17 @@ class DrillischOptionsFlow(BaseOptionsFlow):
                     ): SelectSelector(
                         SelectSelectorConfig(
                             options=[
-                                SelectOptionDict(value="ingress_only", label="HA Ingress Only (Safest)"),
-                                SelectOptionDict(value="oidc", label="OIDC (HA OIDC Server / oauth2-proxy)"),
-                                SelectOptionDict(value="none", label="No Auth (Local Trusted Only)"),
+                                SelectOptionDict(
+                                    value="ingress_only",
+                                    label="HA Ingress Only (Safest)",
+                                ),
+                                SelectOptionDict(
+                                    value="oidc",
+                                    label="OIDC (HA OIDC Server / oauth2-proxy)",
+                                ),
+                                SelectOptionDict(
+                                    value="none", label="No Auth (Local Trusted Only)"
+                                ),
                             ],
                             mode=SelectSelectorMode.DROPDOWN,
                         )

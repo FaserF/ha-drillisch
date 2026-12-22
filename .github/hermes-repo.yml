@@ -1,0 +1,8 @@
+line_limit:
+  exclude:
+  - path: custom_components/drillisch/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/drillisch/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/drillisch/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
