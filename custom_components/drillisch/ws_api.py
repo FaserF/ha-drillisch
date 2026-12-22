@@ -137,11 +137,12 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     if hass.data.get(key):
         return
     from homeassistant.components import websocket_api
+    import voluptuous as vol
     from homeassistant.core import callback
 
     @websocket_api.require_admin
     @websocket_api.websocket_command(
-        {websocket_api.vol.Required("type"): "drillisch/portal_info"}
+        {vol.Required("type"): "drillisch/portal_info"}
     )
     @callback
     def ws_portal_info(
@@ -153,7 +154,7 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
 
     @websocket_api.require_admin
     @websocket_api.websocket_command(
-        {websocket_api.vol.Required("type"): "drillisch/contracts"}
+        {vol.Required("type"): "drillisch/contracts"}
     )
     @callback
     def ws_contracts(
@@ -166,9 +167,9 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     @websocket_api.require_admin
     @websocket_api.websocket_command(
         {
-            websocket_api.vol.Required("type"): "drillisch/contract_secrets",
-            websocket_api.vol.Required("entry_id"): str,
-            websocket_api.vol.Required("contract_id"): str,
+            vol.Required("type"): "drillisch/contract_secrets",
+            vol.Required("entry_id"): str,
+            vol.Required("contract_id"): str,
         }
     )
     @callback
@@ -189,8 +190,8 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     @websocket_api.require_admin
     @websocket_api.websocket_command(
         {
-            websocket_api.vol.Required("type"): "drillisch/portal_page",
-            websocket_api.vol.Required("entry_id"): str,
+            vol.Required("type"): "drillisch/portal_page",
+            vol.Required("entry_id"): str,
             websocket_api.vol.Optional("path", default=START_PATH): str,
         }
     )
@@ -223,7 +224,7 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
 
     @websocket_api.require_admin
     @websocket_api.websocket_command(
-        {websocket_api.vol.Required("type"): "drillisch/refresh"}
+        {vol.Required("type"): "drillisch/refresh"}
     )
     @websocket_api.async_response
     async def ws_refresh(

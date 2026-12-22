@@ -113,8 +113,8 @@ def html_to_portal_ast(
             if isinstance(sib, Tag):
                 if sib.name in ("h1", "h2", "h3"):
                     break
-                if sib.name == "table" and (t := _extract_table(sib)):
-                    tables.append(t)
+                if sib.name == "table" and (tbl_data := _extract_table(sib)):
+                    tables.append(tbl_data)
                 elif sib.name in ("p", "li", "div"):
                     txt = _clean_text(sib, 220)
                     if len(txt) >= 8 and txt not in items:
@@ -133,7 +133,7 @@ def html_to_portal_ast(
 
     if not sections:
         tables = [
-            t for tbl in root.find_all("table", limit=3) if (t := _extract_table(tbl))
+            tbl_data2 for tbl in root.find_all("table", limit=3) if (tbl_data2 := _extract_table(tbl))
         ]
         items = [
             t for p in root.find_all("p", limit=8) if len(t := _clean_text(p, 220)) >= 8
