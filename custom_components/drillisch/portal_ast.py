@@ -16,8 +16,20 @@ except ImportError:
     _shared_html_to_portal_ast = None  # type: ignore[assignment]
 
 _WS_RE = re.compile(r"\s+")
-_DROP_TAGS = ("script", "style", "noscript", "iframe", "svg", "canvas", "header", "footer", "nav")
-_ALERT_CLASS_RE = re.compile(r"(alert|notice|warn|error|danger|info|success|banner|toast)", re.I)
+_DROP_TAGS = (
+    "script",
+    "style",
+    "noscript",
+    "iframe",
+    "svg",
+    "canvas",
+    "header",
+    "footer",
+    "nav",
+)
+_ALERT_CLASS_RE = re.compile(
+    r"(alert|notice|warn|error|danger|info|success|banner|toast)", re.I
+)
 
 
 def _clean_text(node: Tag | str | None, limit: int = 240) -> str:
@@ -39,7 +51,9 @@ def _extract_table(table: Tag) -> dict[str, Any] | None:
     headers = [_clean_text(th, 80) for th in table.select("thead th")]
     rows: list[list[str]] = []
     for tr in table.select("tbody tr") or table.select("tr"):
-        cells = [_clean_text(c, 160) for c in tr.find_all(["td", "th"], recursive=False)]
+        cells = [
+            _clean_text(c, 160) for c in tr.find_all(["td", "th"], recursive=False)
+        ]
         if not cells or all(not c for c in cells):
             continue
         if not headers and tr.find_all("th", recursive=False):
@@ -59,10 +73,18 @@ def html_to_portal_ast(
 ) -> dict[str, Any]:
     """Convert raw Servicewelt HTML into sanitized Modern UI card sections."""
     if _shared_html_to_portal_ast is not None:
-        return _shared_html_to_portal_ast(html, base_path=base_path, max_sections=max_sections)
+        return _shared_html_to_portal_ast(
+            html, base_path=base_path, max_sections=max_sections
+        )
 
     if not html or not html.strip():
-        return {"title": "", "alerts": [], "sections": [], "links": [], "has_forms": False}
+        return {
+            "title": "",
+            "alerts": [],
+            "sections": [],
+            "links": [],
+            "has_forms": False,
+        }
 
     soup = BeautifulSoup(html, "html.parser")
     page_title = _clean_text(soup.title, 120) if soup.title else ""
@@ -91,26 +113,47 @@ def html_to_portal_ast(
             if isinstance(sib, Tag):
                 if sib.name in ("h1", "h2", "h3"):
                     break
-                if sib.name == "table" and (t := _extract_table(sib)):
-                    tables.append(t)
+                if sib.name == "table" and (tbl_data := _extract_table(sib)):
+                    tables.append(tbl_data)
                 elif sib.name in ("p", "li", "div"):
                     txt = _clean_text(sib, 220)
                     if len(txt) >= 8 and txt not in items:
                         items.append(txt)
             sib = sib.find_next_sibling()
         if items or tables:
-            sections.append({"title": title, "kv": [], "items": items[:10], "tables": tables[:2], "links": []})
+            sections.append(
+                {
+                    "title": title,
+                    "kv": [],
+                    "items": items[:10],
+                    "tables": tables[:2],
+                    "links": [],
+                }
+            )
 
     if not sections:
-        tables = [t for tbl in root.find_all("table", limit=3) if (t := _extract_table(tbl))]
-        items = [t for p in root.find_all("p", limit=8) if len(t := _clean_text(p, 220)) >= 8]
+        tables = [
+            tbl_data2 for tbl in root.find_all("table", limit=3) if (tbl_data2 := _extract_table(tbl))
+        ]
+        items = [
+            t for p in root.find_all("p", limit=8) if len(t := _clean_text(p, 220)) >= 8
+        ]
         if tables or items:
-            sections.append({"title": page_title or "Overview", "kv": [], "items": items, "tables": tables, "links": []})
+            sections.append(
+                {
+                    "title": page_title or "Overview",
+                    "kv": [],
+                    "items": items,
+                    "tables": tables,
+                    "links": [],
+                }
+            )
 
     links = [
         {"label": lbl, "href": href}
         for a in root.find_all("a", href=True, limit=16)
-        if (href := _normalize_href(str(a["href"]), base_path)) and (lbl := _clean_text(a, 60))
+        if (href := _normalize_href(str(a["href"]), base_path))
+        and (lbl := _clean_text(a, 60))
     ]
     return {
         "title": page_title,
