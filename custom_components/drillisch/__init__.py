@@ -39,6 +39,7 @@ PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.SWITCH,
+    Platform.UPDATE,
 ]
 
 type DrillischConfigEntry = ConfigEntry[DrillischDataUpdateCoordinator]
