@@ -136,7 +136,10 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
     key = f"{DOMAIN}_ws_registered"
     if hass.data.get(key):
         return
-    import voluptuous as vol
+    try:
+        import probatio as vol
+    except ImportError:
+        import voluptuous as vol  # type: ignore[no-redef]
     from homeassistant.components import websocket_api
     from homeassistant.core import callback
 
@@ -188,7 +191,7 @@ def async_register_ws_api(hass: HomeAssistant) -> None:
         {
             vol.Required("type"): "drillisch/portal_page",
             vol.Required("entry_id"): str,
-            websocket_api.vol.Optional("path", default=START_PATH): str,
+            vol.Optional("path", default=START_PATH): str,
         }
     )
     @websocket_api.async_response

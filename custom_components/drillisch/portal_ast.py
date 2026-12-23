@@ -133,7 +133,9 @@ def html_to_portal_ast(
 
     if not sections:
         tables = [
-            tbl_data2 for tbl in root.find_all("table", limit=3) if (tbl_data2 := _extract_table(tbl))
+            tbl_data2
+            for tbl in root.find_all("table", limit=3)
+            if (tbl_data2 := _extract_table(tbl))
         ]
         items = [
             t for p in root.find_all("p", limit=8) if len(t := _clean_text(p, 220)) >= 8
