@@ -43,7 +43,7 @@ def is_ha_sentinel_installed(hass: Any) -> bool:
 
 
 def default_anonymous_counters(
-    _hass: HomeAssistant, entries: list[ConfigEntry]
+    hass: HomeAssistant, entries: list[ConfigEntry]
 ) -> dict[str, Any]:
     """Return strictly anonymous integration-level counters (zero secrets/PII)."""
     return {
