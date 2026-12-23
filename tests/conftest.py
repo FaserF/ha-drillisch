@@ -60,6 +60,7 @@ def _install_ha_stubs() -> None:
         BINARY_SENSOR="binary_sensor",
         BUTTON="button",
         SWITCH="switch",
+        UPDATE="update",
     )
 
     core = _mod("homeassistant.core")
