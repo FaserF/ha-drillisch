@@ -584,7 +584,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>ha-drillisch repository. (<code>v0.1.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-drillisch</code></li>\n<li><strong>HA Domain:</strong> <code>drillisch</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 20 option(s)</li>\n</ul>"
+			html: "<p>ha-drillisch repository. (<code>v0.1.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-drillisch</code></li>\n<li><strong>HA Domain:</strong> <code>drillisch</code> (<code>cloud_polling</code>)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
@@ -599,7 +599,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>brand</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Brand / Provider |</p>\n<p>| <code>base_url</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Custom Servicewelt URL (only for 'Custom') |</p>\n<p>| <code>username</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Username / Phone number |</p>\n<p>| <code>password</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | Password |</p>\n<p>| <code>totp_secret</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | 2FA Setup Key / Seed (Base32, NOT the 6-digit code — optional) |</p>\n<p>| <code>totp_code</code> | <code>config:2fa</code> | <code>string/auto</code> | 6-digit TOTP code |</p>\n<p>| <code>backup_code</code> | <code>config:2fa</code> | <code>string/auto</code> | Backup code (optional) |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>scan_interval_hours</code> | <code>options:init</code> | <code>option</code> | Polling interval (hours, default 24h with ±15m anti-ban jitter) |</p>\n<p>| <code>enable_extended_poll</code> | <code>options:init</code> | <code>option</code> | Enable separate monthly poll for rarely changing data (invoices, tariff details, options) |</p>\n<p>| <code>extended_poll_days</code> | <code>options:init</code> | <code>option</code> | Interval for rarely changing data (days, default 30d) |</p>\n<p>| <code>night_pause</code> | <code>options:init</code> | <code>option</code> | Pause automatic updates overnight (23:00–06:00, anti-ban protection) |</p>\n<p>| <code>enable_portal_panel</code> | <code>options:init</code> | <code>option</code> | Show embedded Servicewelt sidebar panel (Ingress-style) |</p>\n<p>| <code>default_panel_path</code> | <code>options:init</code> | <code>option</code> | Default start page in embedded Servicewelt panel |</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>brand</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Brand / Provider |</p>\n<p>| <code>base_url</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Custom Servicewelt URL (only for 'Custom') |</p>\n<p>| <code>username</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Username / Phone number |</p>\n<p>| <code>password</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | Password |</p>\n<p>| <code>totp_secret</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | 2FA Setup Key / Seed (Base32, NOT the 6-digit code — optional) |</p>\n<p>| <code>totp_code</code> | <code>config:2fa</code> | <code>string/auto</code> | 6-digit TOTP code |</p>\n<p>| <code>backup_code</code> | <code>config:2fa</code> | <code>string/auto</code> | Backup code (optional) |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>sentinel_issues_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share redacted error &amp; diagnostic reports via HA Sentinel |</p>\n<p>| <code>sentinel_analytics_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share anonymous usage counters via HA Sentinel |</p>\n<p>| <code>scan_interval_hours</code> | <code>options:init</code> | <code>option</code> | Polling interval (hours, default 24h with ±15m anti-ban jitter) |</p>\n<p>| <code>enable_extended_poll</code> | <code>options:init</code> | <code>option</code> | Enable separate monthly poll for rarely changing data (invoices, tariff details, options) |</p>\n<p>| <code>extended_poll_days</code> | <code>options:init</code> | <code>option</code> | Interval for rarely changing data (days, default 30d) |</p>\n<p>| <code>night_pause</code> | <code>options:init</code> | <code>option</code> | Pause automatic updates overnight (23:00–06:00, anti-ban protection) |</p>\n<p>| <code>enable_portal_panel</code> | <code>options:init</code> | <code>option</code> | Show embedded Servicewelt sidebar panel (Ingress-style) |</p>\n<p>| <code>default_panel_path</code> | <code>options:init</code> | <code>option</code> | Default start page in embedded Servicewelt panel |</p>"
 		},
 		{
 			id: "automatic-faserf-ecosystem-connectors",
@@ -609,7 +609,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "troubleshooting",
 			title: "🛠️ Troubleshooting",
-			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect to the Servicewelt portal.</li>\n<li><code>invalid_2fa_code</code>: Invalid two-factor authentication code.</li>\n<li><code>invalid_auth</code>: Invalid username or password.</li>\n<li><code>invalid_base_url</code>: Custom URL must start with http:// or https://.</li>\n<li><code>invalid_totp_secret</code>: Invalid Base32 TOTP secret.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
+			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect to the Servicewelt portal.</li>\n<li><code>invalid_2fa_code</code>: Invalid two-factor authentication code.</li>\n<li><code>invalid_auth</code>: Invalid username or password.</li>\n<li><code>invalid_base_url</code>: Custom URL must start with http:// or <code>https://.</code></li>\n<li><code>invalid_totp_secret</code>: Invalid Base32 TOTP secret.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -831,7 +831,7 @@ function ri(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = ur(e?.getAttribute("data-faserf-theme"));
+	let i = ur(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return F(rr, i.theme), F(ir, e ? "1" : "0"), {
@@ -1532,7 +1532,7 @@ var oo, so = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6401,7 +6401,7 @@ var sp = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6413,7 +6413,7 @@ var sp = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
