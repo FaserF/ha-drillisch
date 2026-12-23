@@ -18,7 +18,9 @@ from custom_components.drillisch.exceptions import (
 from custom_components.drillisch.models import DrillischAccount, DrillischContract
 
 
-def _make_coord(client: MagicMock | None = None, **kw) -> coordinator.DrillischDataUpdateCoordinator:
+def _make_coord(
+    client: MagicMock | None = None, **kw
+) -> coordinator.DrillischDataUpdateCoordinator:
     entry = MagicMock(entry_id="d1")
     return coordinator.DrillischDataUpdateCoordinator(
         MagicMock(), entry, client or MagicMock(), scan_interval_hours=6, **kw
