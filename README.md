@@ -44,7 +44,6 @@ ha-drillisch repository. (`v0.1.0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-drillisch`
 - **HA Domain:** `drillisch` (`cloud_polling`)
-- **Detected CLI Flags:** 20 option(s)
 
 ## 📋 Prerequisites
 
@@ -69,6 +68,8 @@ ha-drillisch repository. (`v0.1.0`)
 | `totp_code` | `config:2fa` | `string/auto` | 6-digit TOTP code |
 | `backup_code` | `config:2fa` | `string/auto` | Backup code (optional) |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `scan_interval_hours` | `options:init` | `option` | Polling interval (hours, default 24h with ±15m anti-ban jitter) |
 | `enable_extended_poll` | `options:init` | `option` | Enable separate monthly poll for rarely changing data (invoices, tariff details, options) |
 | `extended_poll_days` | `options:init` | `option` | Interval for rarely changing data (days, default 30d) |
@@ -87,7 +88,7 @@ ha-drillisch repository. (`v0.1.0`)
 - `cannot_connect`: Failed to connect to the Servicewelt portal.
 - `invalid_2fa_code`: Invalid two-factor authentication code.
 - `invalid_auth`: Invalid username or password.
-- `invalid_base_url`: Custom URL must start with http:// or https://.
+- `invalid_base_url`: Custom URL must start with http:// or `https://.`
 - `invalid_totp_secret`: Invalid Base32 TOTP secret.
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
