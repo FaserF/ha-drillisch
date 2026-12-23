@@ -74,7 +74,10 @@ def _install_ha_stubs() -> None:
     uc.DataUpdateCoordinator = type(  # type: ignore[attr-defined]
         "DataUpdateCoordinator",
         (),
-        {"__class_getitem__": classmethod(lambda cls, x: cls)},
+        {
+            "__class_getitem__": classmethod(lambda cls, x: cls),
+            "__init__": lambda self, *a, **k: setattr(self, "data", None),
+        },
     )
     uc.CoordinatorEntity = type(  # type: ignore[attr-defined]
         "CoordinatorEntity",
