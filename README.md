@@ -44,6 +44,7 @@ ha-drillisch repository. (`v0.1.0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-drillisch`
 - **HA Domain:** `drillisch` (`cloud_polling`)
+- **Detected CLI Flags:** 20 option(s)
 
 ## 📋 Prerequisites
 

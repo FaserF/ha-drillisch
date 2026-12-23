@@ -579,27 +579,37 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "documentation-guides",
 			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-drillisch/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-drillisch/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-drillisch/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>\n<p>Universal Home Assistant custom integration for <strong>all Drillisch Online GmbH &quot;Servicewelt&quot; mobile brands</strong> (including GMX FreePhone, sim.de, winSIM, handyvertrag.de, PremiumSIM, and more).</p>\n<p>Uses lightweight async <code>aiohttp</code> + <code>BeautifulSoup</code> parsing (<strong>no headless browser</strong>) and includes an <strong>authenticated embedded Servicewelt sidebar panel</strong> so you can view and manage your entire contract directly inside Home Assistant.</p>\n<p>---</p>"
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-drillisch/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-drillisch/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-drillisch/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "supported-providers",
-			title: "Supported Providers",
-			html: "<p>| Brand | Portal URL |</p>\n<p>|---|---|</p>\n<p>| <strong>GMX FreePhone</strong> | <code>https://service.freephone.gmx.net/</code> |</p>\n<p>| <strong>sim.de</strong> | <code>https://service.sim.de/</code> |</p>\n<p>| <strong>handyvertrag.de</strong> | <code>https://service.handyvertrag.de/</code> |</p>\n<p>| <strong>winSIM</strong> | <code>https://service.winsim.de/</code> |</p>\n<p>| <strong>PremiumSIM</strong> | <code>https://service.premiumsim.de/</code> |</p>\n<p>| <strong>smartmobil.de</strong> | <code>https://service.smartmobil.de/</code> |</p>\n<p>| <strong>maXXim</strong> | <code>https://service.maxxim.de/</code> |</p>\n<p>| <strong>sim24</strong> | <code>https://service.sim24.de/</code> |</p>\n<p>| <strong>blacksim</strong> | <code>https://service.blacksim.de/</code> |</p>\n<p>| <strong>cyberSIM</strong> | <code>https://service.cybersim.de/</code> |</p>\n<p>| <strong>simplytel</strong> | <code>https://service.simplytel.de/</code> |</p>\n<p>| <strong>yourfone</strong> | <code>https://service.yourfone.de/</code> |</p>\n<p>| <strong>DeutschlandSIM</strong> | <code>https://service.deutschlandsim.de/</code> |</p>\n<p>| <strong>Custom Servicewelt URL</strong> | Any Drillisch white-label portal URL |</p>\n<p>---</p>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>ha-drillisch repository. (<code>v0.1.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-drillisch</code></li>\n<li><strong>HA Domain:</strong> <code>drillisch</code> (<code>cloud_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 20 option(s)</li>\n</ul>"
 		},
 		{
-			id: "features",
-			title: "Features",
-			html: "<ul>\n<li><strong>Full Embedded Servicewelt Web UI (Ingress-style Sidebar Panel)</strong></li>\n</ul>\n<p>  - Token-protected reverse proxy (<code>/api/drillisch/portal/{entry_id}/{token}/...</code>) with HTML/CSS URL rewriting so navigation, forms, and invoice PDFs stay inside Home Assistant.</p>\n<p>  - Configurable default start page in Options Flow (Start, Vertrag, Kostenkontrolle, Rechnungen, Services, Kundendaten).</p>\n<p>  - <strong>Live Piggyback Sync:</strong> Any supported page you open in the embedded Web UI is passively parsed to update Home Assistant entities immediately (<strong>zero extra HTTP requests</strong>).</p>\n<ul>\n<li><strong>Dynamic &quot;Visit&quot; Button:</strong> Native HA Device <code>configuration_url</code> links directly to your selected provider's <code>/start</code> portal.</li>\n<li><strong>MFA / TOTP Support:</strong></li>\n</ul>\n<p>  - Leave the optional <strong>Base32 Setup Key / Seed</strong> blank to enter a 6-digit one-time code on step 2 (typing a 6-digit code into the seed field also works automatically).</p>\n<p>  - Paste your long <strong>Base32 setup key</strong> (shown once during 2FA setup) to enable unattended code generation and automatic session renewal.</p>\n<ul>\n<li><strong>Anti-Ban &amp; Resource-Friendly Tiered Polling:</strong></li>\n</ul>\n<p>  - <strong>Tier 1 (<code>/start</code>):</strong> Default <strong>every 24 hours</strong> with ±15 min random jitter.</p>\n<p>  - <strong>Tier 2 (Costs, tariff details, last month usage, invoices, balance, SIM/PIN/PUK):</strong> Separate configurable interval, default <strong>once every 30 days</strong> (monthly) with polite 2s pacing between subpages.</p>\n<p>  - <strong>Night Pause:</strong> Automatically pauses background polls between <code>23:00–06:00</code> (enabled by default; toggleable via Options Flow or the <code>night_pause</code> switch).</p>\n<p>  - <strong>Exponential Backoff:</strong> Automatically backs off (<code>15m → 30m → 60m → ... → 6h</code>) on HTTP <code>429</code> rate limits.</p>\n<p>  - <strong>Manual Refresh Cooldown:</strong> 60-second cooldown on the Refresh button.</p>\n<ul>\n<li><strong>Smart Data Volume Scaling:</strong> Automatically displays volumes in <code>GB</code> (<code>3 GB</code>, <code>2.6 GB</code>, <code>0.42 GB</code>) or <code>MB</code> (<code>42.5 MB</code>) with exact <code>value_mb</code>, <code>value_gb</code>, and <code>value_formatted</code> attributes.</li>\n</ul>\n<p>---</p>"
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2025.1.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
 		},
 		{
-			id: "entities",
-			title: "Entities",
-			html: "<h4>Sensors</h4>\n<ul>\n<li><code>data_remaining</code>, <code>data_used</code>, <code>data_total</code>, <code>data_usage_percent</code> (from <code>/start</code>)</li>\n<li><code>contract</code> (<code>TIMESTAMP</code> showing contract start; <code>contract_end</code>, <code>contract_status</code>, <code>cancellation_status</code>, <code>network</code>, <code>billing_type</code>, <code>min_contract_term</code>, <code>notice_period</code>, <code>last_period_extra_costs_eur</code> as attributes)</li>\n<li><code>extra_costs</code> — Current period usage fees / <strong>Nutzungsentgelte</strong> (<code>EUR</code>, from <code>/mytariff/costControl</code>)</li>\n<li><code>account_balance</code> — Customer account balance (<code>EUR</code>, from <code>/mytariff/account/balance</code>)</li>\n<li><code>data_used_last_month</code> — Previous month data usage (smart <code>GB</code>/<code>MB</code>, from <code>/mytariff/invoice/showGprsDataUsage</code>)</li>\n<li><code>last_invoice</code> — Latest invoice date (<code>DATE</code>, <code>last_invoice_pdf_path</code> attribute, from <code>/mytariff/invoice/showAll</code>)</li>\n<li><code>sim_type</code> — Diagnostic SIM type (<code>eSIM</code> / physical, with <code>sim_role</code> and <code>esim_status</code> attributes)</li>\n<li><code>pin1</code>, <code>puk1</code>, <code>pin2</code>, <code>puk2</code> — Diagnostic entities (<strong>disabled by default</strong>)</li>\n</ul>\n<h4>Binary Sensors</h4>\n<ul>\n<li><code>is_throttled</code> (problem), <code>session_active</code> (diagnostic), <code>auto_2fa_enabled</code> (diagnostic), <code>night_pause_active</code> (diagnostic)</li>\n</ul>\n<h4>Switches &amp; Buttons</h4>\n<ul>\n<li><code>night_pause</code> switch (config entity, synced with Options Flow)</li>\n<li><code>refresh</code> button (respects 60s anti-ban cooldown)</li>\n</ul>\n<p>---</p>"
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/drillisch</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>Drillisch Servicewelt</strong>.</p>"
 		},
 		{
-			id: "privacy-diagnostics",
-			title: "Privacy & Diagnostics",
-			html: "<ul>\n<li>Credentials, TOTP secrets/codes, phone numbers, customer numbers, contract IDs, session cookies, CSRF tokens, proxy tokens, SIM numbers, invoice PDF paths, and PIN/PUK values are <strong>redacted</strong> in Home Assistant Diagnostics exports.</li>\n<li>Destructive portal actions (SIM lock, cancellation, bank/address changes) intentionally remain inside the embedded real Servicewelt Web UI.</li>\n</ul>\n<p>---</p>"
+			id: "configuration",
+			title: "⚙️ Configuration",
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>brand</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Brand / Provider |</p>\n<p>| <code>base_url</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Custom Servicewelt URL (only for 'Custom') |</p>\n<p>| <code>username</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Username / Phone number |</p>\n<p>| <code>password</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | Password |</p>\n<p>| <code>totp_secret</code> | <code>config:user, config:reauth_confirm, config:reconfigure</code> | <code>string/auto</code> | 2FA Setup Key / Seed (Base32, NOT the 6-digit code — optional) |</p>\n<p>| <code>totp_code</code> | <code>config:2fa</code> | <code>string/auto</code> | 6-digit TOTP code |</p>\n<p>| <code>backup_code</code> | <code>config:2fa</code> | <code>string/auto</code> | Backup code (optional) |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>scan_interval_hours</code> | <code>options:init</code> | <code>option</code> | Polling interval (hours, default 24h with ±15m anti-ban jitter) |</p>\n<p>| <code>enable_extended_poll</code> | <code>options:init</code> | <code>option</code> | Enable separate monthly poll for rarely changing data (invoices, tariff details, options) |</p>\n<p>| <code>extended_poll_days</code> | <code>options:init</code> | <code>option</code> | Interval for rarely changing data (days, default 30d) |</p>\n<p>| <code>night_pause</code> | <code>options:init</code> | <code>option</code> | Pause automatic updates overnight (23:00–06:00, anti-ban protection) |</p>\n<p>| <code>enable_portal_panel</code> | <code>options:init</code> | <code>option</code> | Show embedded Servicewelt sidebar panel (Ingress-style) |</p>\n<p>| <code>default_panel_path</code> | <code>options:init</code> | <code>option</code> | Default start page in embedded Servicewelt panel |</p>"
+		},
+		{
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Supervisor / Core</strong> | <code>native</code> | Standardized <code>faserf-ha-templates</code> / <code>faserf-addon-sdk</code> lifecycle &amp; repairs |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>cannot_connect</code>: Failed to connect to the Servicewelt portal.</li>\n<li><code>invalid_2fa_code</code>: Invalid two-factor authentication code.</li>\n<li><code>invalid_auth</code>: Invalid username or password.</li>\n<li><code>invalid_base_url</code>: Custom URL must start with http:// or https://.</li>\n<li><code>invalid_totp_secret</code>: Invalid Base32 TOTP secret.</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n<li><code>unknown</code>: Unexpected error occurred.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -627,7 +637,7 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			html: "<p>Distributed under the [MIT License](LICENSE).</p>"
 		}
 	],
-	readmeConfigSectionId: "overview",
+	readmeConfigSectionId: "configuration",
 	panelConfig: {
 		showInSidebar: !1,
 		startTab: "overview",
@@ -685,10 +695,14 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 				description: "Update your Drillisch brand, URL, credentials, or TOTP secret."
 			},
 			privacy: {
-				data: { privacy_accepted: "I understand and accept this data processing" },
+				data: {
+					privacy_accepted: "I understand and accept this data processing",
+					sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+					sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel"
+				},
 				dataDescriptions: {},
 				title: "Data Processing & Privacy",
-				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}"
+				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}"
 			},
 			init: {
 				data: {
@@ -712,6 +726,8 @@ var tr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			totp_code: "6-digit TOTP code",
 			backup_code: "Backup code (optional)",
 			privacy_accepted: "I understand and accept this data processing",
+			sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+			sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel",
 			scan_interval_hours: "Polling interval (hours, default 24h with ±15m anti-ban jitter)",
 			enable_extended_poll: "Enable separate monthly poll for rarely changing data (invoices, tariff details, options)",
 			extended_poll_days: "Interval for rarely changing data (days, default 30d)",
