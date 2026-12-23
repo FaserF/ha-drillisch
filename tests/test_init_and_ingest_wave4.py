@@ -29,21 +29,36 @@ async def test_ingest_live_page_start_and_subpages() -> None:
 
     fresh = DrillischContract(contract_id="c1", data_remaining_mb=5000.0)
     with patch.object(coordinator, "parse_start_page", return_value={"c1": fresh}):
-        assert await coord.async_ingest_live_page(const.START_PATH, "<html>ok</html>") is True
+        assert (
+            await coord.async_ingest_live_page(const.START_PATH, "<html>ok</html>")
+            is True
+        )
     assert fresh.pin1 == "1234"
     assert fresh.network == "o2"
     coord.async_set_updated_data.assert_called_once()
 
-    with patch.object(coordinator, "parse_start_page", side_effect=DrillischParseError("bad")):
+    with patch.object(
+        coordinator, "parse_start_page", side_effect=DrillischParseError("bad")
+    ):
         assert await coord.async_ingest_live_page(const.START_PATH, "<bad>") is False
 
-    with patch.object(coordinator, "parse_cost_control_page", return_value={"extra_costs_eur": 2.5}):
-        assert await coord.async_ingest_live_page(const.COST_CONTROL_PATH, "<html>cc</html>") is True
+    with patch.object(
+        coordinator, "parse_cost_control_page", return_value={"extra_costs_eur": 2.5}
+    ):
+        assert (
+            await coord.async_ingest_live_page(
+                const.COST_CONTROL_PATH, "<html>cc</html>"
+            )
+            is True
+        )
 
     assert await coord.async_ingest_live_page("/unknown/path", "<html></html>") is False
 
     coord.data = None
-    assert await coord.async_ingest_live_page(const.COST_CONTROL_PATH, "<html>cc</html>") is False
+    assert (
+        await coord.async_ingest_live_page(const.COST_CONTROL_PATH, "<html>cc</html>")
+        is False
+    )
 
 
 @pytest.mark.asyncio
@@ -57,7 +72,9 @@ async def test_refresh_extended_success_and_error() -> None:
     assert coord._last_extended_poll_monotonic > 0
     coord.async_set_updated_data.assert_called_once()
 
-    coord.client.async_get_account = AsyncMock(side_effect=DrillischParseError("broken"))
+    coord.client.async_get_account = AsyncMock(
+        side_effect=DrillischParseError("broken")
+    )
     await coord.async_refresh_extended()
 
 
@@ -88,7 +105,9 @@ async def test_init_setup_and_unload_entry() -> None:
         patch.object(init_mod, "async_register_ws_api") as m_ws,
         patch.object(init_mod, "async_register_standalone_pwa", AsyncMock()) as m_pwa,
         patch.object(init_mod, "async_register_portal_panel") as m_portal,
-        patch.object(init_mod, "async_setup_panel", AsyncMock(return_value=lambda: None)),
+        patch.object(
+            init_mod, "async_setup_panel", AsyncMock(return_value=lambda: None)
+        ),
         patch.object(init_mod, "async_remove_portal_panel") as m_rm,
     ):
         assert await init_mod.async_setup_entry(hass, entry) is True
@@ -140,11 +159,23 @@ def test_sensor_scoped_attributes_and_entity_properties() -> None:
     assert sensor._date_to_utc_datetime(date(2026, 1, 2)).day == 2
 
     assert sensor.build_scoped_attributes("contract", contract)["network"] == "o2"
-    assert sensor.build_scoped_attributes("extra_costs", contract)["last_period_extra_costs_eur"] == 1.5
-    assert sensor.build_scoped_attributes("last_invoice", contract)["last_invoice_pdf_path"] == "/tmp/inv.pdf"
+    assert (
+        sensor.build_scoped_attributes("extra_costs", contract)[
+            "last_period_extra_costs_eur"
+        ]
+        == 1.5
+    )
+    assert (
+        sensor.build_scoped_attributes("last_invoice", contract)[
+            "last_invoice_pdf_path"
+        ]
+        == "/tmp/inv.pdf"
+    )
     assert sensor.build_scoped_attributes("sim_type", contract)["sim_role"] == "primary"
     assert sensor.build_scoped_attributes("other", contract) == {"contract_id": "c1"}
-    mb_attrs = sensor.build_scoped_attributes("data_remaining", contract, lambda c: c.data_remaining_mb)
+    mb_attrs = sensor.build_scoped_attributes(
+        "data_remaining", contract, lambda c: c.data_remaining_mb
+    )
     assert mb_attrs["value_mb"] == 500.0
     assert mb_attrs["is_throttled"] is False
 
