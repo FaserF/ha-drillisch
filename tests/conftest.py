@@ -81,7 +81,9 @@ def _install_ha_stubs() -> None:
         (),
         {
             "__class_getitem__": classmethod(lambda cls, x: cls),
-            "__init__": lambda self, coordinator: setattr(self, "coordinator", coordinator),
+            "__init__": lambda self, coordinator: setattr(
+                self, "coordinator", coordinator
+            ),
         },
     )
     uc.UpdateFailed = Exception  # type: ignore[attr-defined]

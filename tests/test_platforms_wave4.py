@@ -78,9 +78,18 @@ async def test_binary_sensors_and_refresh_button() -> None:
     await binary_sensor.async_setup_entry(MagicMock(), entry, bs.extend)
     assert len(bs) == len(binary_sensor.BINARY_SENSOR_DESCRIPTIONS)
     by_key = {e.entity_description.key: e for e in bs}
-    assert by_key["is_throttled"].entity_description.value_fn(coord, entry, contract) is True
-    assert by_key["session_active"].entity_description.value_fn(coord, entry, contract) is True
-    assert by_key["auto_2fa_enabled"].entity_description.value_fn(coord, entry, contract) is True
+    assert (
+        by_key["is_throttled"].entity_description.value_fn(coord, entry, contract)
+        is True
+    )
+    assert (
+        by_key["session_active"].entity_description.value_fn(coord, entry, contract)
+        is True
+    )
+    assert (
+        by_key["auto_2fa_enabled"].entity_description.value_fn(coord, entry, contract)
+        is True
+    )
 
     btns: list = []
     await button.async_setup_entry(MagicMock(), entry, btns.extend)
