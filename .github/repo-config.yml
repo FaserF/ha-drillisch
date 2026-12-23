@@ -12,6 +12,7 @@ readme:
     mode: capsule
   show_support: true
   show_agent_commands: true
+  mode: auto
 pages:
   enabled: true
 frontend:
