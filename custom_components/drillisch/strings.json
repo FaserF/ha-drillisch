@@ -88,6 +88,15 @@
           "night_pause": "Pause automatic updates overnight (23:00–06:00, anti-ban protection)",
           "enable_portal_panel": "Show embedded Servicewelt sidebar panel (Ingress-style)",
           "default_panel_path": "Default start page in embedded Servicewelt panel"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     }

@@ -88,6 +88,15 @@
           "night_pause": "Automatische Abrufe nachts pausieren (23:00–06:00, Anti-Ban-Schutz)",
           "enable_portal_panel": "Eingebettetes Servicewelt-Seitenpanel anzeigen (Ingress-Stil)",
           "default_panel_path": "Standard-Startseite im eingebetteten Servicewelt-Panel"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       }
     }
