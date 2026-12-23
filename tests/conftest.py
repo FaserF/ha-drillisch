@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.machinery
 import sys
 import types
 
@@ -26,6 +27,8 @@ def _install_ha_stubs() -> None:
 
     def _mod(name: str) -> types.ModuleType:
         m = types.ModuleType(name)
+        m.__spec__ = importlib.machinery.ModuleSpec(name, None, is_package=True)
+        m.__path__ = []
         sys.modules[name] = m
         return m
 
@@ -76,7 +79,10 @@ def _install_ha_stubs() -> None:
     uc.CoordinatorEntity = type(  # type: ignore[attr-defined]
         "CoordinatorEntity",
         (),
-        {"__class_getitem__": classmethod(lambda cls, x: cls)},
+        {
+            "__class_getitem__": classmethod(lambda cls, x: cls),
+            "__init__": lambda self, coordinator: setattr(self, "coordinator", coordinator),
+        },
     )
     uc.UpdateFailed = Exception  # type: ignore[attr-defined]
     uc.UpdateFailedUnreachable = Exception  # type: ignore[attr-defined]
@@ -124,6 +130,24 @@ def _install_ha_stubs() -> None:
 
     http = _mod("homeassistant.components.http")
     http.HomeAssistantView = type("HomeAssistantView", (), {})  # type: ignore[attr-defined]
+
+    diag = _mod("homeassistant.components.diagnostics")
+    diag.async_redact_data = lambda data, to_redact: {  # type: ignore[attr-defined]
+        k: ("**REDACTED**" if k in to_redact else v) for k, v in data.items()
+    }
+
+    sw = _mod("homeassistant.components.switch")
+    sw.SwitchEntity = type("SwitchEntity", (), {})  # type: ignore[attr-defined]
+
+    btn = _mod("homeassistant.components.button")
+    btn.ButtonEntity = type("ButtonEntity", (), {})  # type: ignore[attr-defined]
+
+    bs = _mod("homeassistant.components.binary_sensor")
+    bs.BinarySensorDeviceClass = types.SimpleNamespace(  # type: ignore[attr-defined]
+        PROBLEM="problem", CONNECTIVITY="connectivity"
+    )
+    bs.BinarySensorEntity = type("BinarySensorEntity", (), {})  # type: ignore[attr-defined]
+    bs.BinarySensorEntityDescription = _SensorEntityDescription  # type: ignore[attr-defined]
 
     util = _mod("homeassistant.util")
     util.__path__ = []  # type: ignore[attr-defined]
