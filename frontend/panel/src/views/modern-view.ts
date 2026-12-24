@@ -1,5 +1,12 @@
 import { html, nothing, type TemplateResult } from "lit";
-import { renderHeroCard, renderStatusPill } from "@faserf/ha-ui";
+import {
+  fmtBytes,
+  fmtCurrency,
+  fmtPercent,
+  renderAsyncView,
+  renderHeroCard,
+  renderStatusPill,
+} from "@faserf/ha-ui";
 
 export interface DrillischContractPublic {
   entry_id: string;
@@ -72,6 +79,7 @@ export interface PortalAstPage {
 
 export interface ModernViewCallbacks {
   de: boolean;
+  loading?: boolean;
   offlineAt?: string;
   refreshing?: boolean;
   secrets?: DrillischContractSecrets | null;
@@ -87,23 +95,22 @@ export interface ModernViewCallbacks {
   onSwitchOfficial: () => void;
 }
 
-function fmtData(mb?: number | null): string {
+export function formatDataMb(mb?: number | null): string {
   if (mb == null || Number.isNaN(mb)) return "—";
-  if (mb >= 1024) return `${(mb / 1024).toFixed(2).replace(".", ",")} GB`;
-  return `${Math.round(mb)} MB`;
+  return fmtBytes(mb * 1024 * 1024);
 }
 
-function fmtEur(val?: number | null): string {
+export function formatEur(val?: number | null): string {
   if (val == null || Number.isNaN(val)) return "—";
-  return `${val.toFixed(2).replace(".", ",")} €`;
+  return fmtCurrency(val, "EUR");
 }
 
 function kvRow(label: string, value: string | number | null | undefined): TemplateResult | typeof nothing {
   if (value == null || value === "") return nothing;
   return html`
-    <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ha-ui-glass-border);font-size:0.84rem">
-      <span style="color:var(--muted)">${label}</span>
-      <strong style="text-align:right">${value}</strong>
+    <div class="dr-kv-row">
+      <span class="dr-kv-label">${label}</span>
+      <strong class="dr-kv-value">${value}</strong>
     </div>
   `;
 }
@@ -113,126 +120,130 @@ export function renderModernDashboard(
   cb: ModernViewCallbacks,
 ): TemplateResult {
   const { de } = cb;
-  if (!contract) {
-    return html`
-      <div class="ha-glass-card" style="padding:18px;margin-bottom:14px">
-        <div style="font-weight:600;margin-bottom:6px">
-          ${de ? "Noch keine Vertragsdaten geladen" : "No contract data loaded yet"}
-        </div>
-        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px">
-          ${de ? "Aktualisiere die Daten oder wechsle zum offiziellen Portal." : "Refresh data or switch to the official portal."}
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="ha-ui-btn primary" @click=${cb.onRefresh}>
-            ${de ? "Aktualisieren" : "Refresh"}
-          </button>
-          <button type="button" class="ha-ui-btn" @click=${cb.onSwitchOfficial}>
-            ${de ? "Official öffnen" : "Open Official"}
-          </button>
-        </div>
-      </div>
-    `;
-  }
 
-  const pct = Math.max(0, Math.min(100, contract.data_usage_percent ?? 0));
-  const barColor = contract.is_throttled ? "var(--neg)" : pct >= 85 ? "var(--warn)" : "var(--accent)";
+  return html`${renderAsyncView(
+    {
+      loading: Boolean(cb.loading && !contract),
+      data: contract,
+      emptyHeading: de ? "Noch keine Vertragsdaten geladen" : "No contract data loaded yet",
+      emptyDescription: de
+        ? "Aktualisiere die Daten oder wechsle zum offiziellen Portal."
+        : "Refresh data or switch to the official portal.",
+      emptyActionLabel: de ? "Aktualisieren" : "Refresh",
+    },
+    {
+      skeletonCount: 3,
+      onEmptyAction: cb.onRefresh,
+      renderData: (active) => {
+        const pct = Math.max(0, Math.min(100, active.data_usage_percent ?? 0));
+        const meterClass = active.is_throttled
+          ? "dr-progress-fill is-neg"
+          : pct >= 85
+            ? "dr-progress-fill is-warn"
+            : "dr-progress-fill";
 
-  return html`
-    ${cb.offlineAt
-      ? html`
-          <div class="ha-glass-card" style="padding:8px 12px;margin-bottom:10px;border-color:color-mix(in srgb, var(--warn) 45%, transparent)">
-            <span style="font-size:0.78rem;color:var(--warn)">
-              ${de ? `Offline-Snapshot (${cb.offlineAt})` : `Offline snapshot (${cb.offlineAt})`}
-            </span>
+        return html`
+          ${cb.offlineAt
+            ? html`
+                <div class="ha-glass-card dr-snapshot">
+                  <span class="dr-snapshot-text">
+                    ${de ? `Offline-Snapshot (${cb.offlineAt})` : `Offline snapshot (${cb.offlineAt})`}
+                  </span>
+                </div>
+              `
+            : nothing}
+          ${renderHeroCard({
+            eyebrow: `${active.brand || "Drillisch"}${active.phone_number ? ` • ${active.phone_number}` : ""}`,
+            value: active.tariff_name || active.entry_title,
+            subtitle:
+              active.billing_cycle_days_remaining != null
+                ? de
+                  ? `Abrechnungszeitraum endet in ${active.billing_cycle_days_remaining} Tagen`
+                  : `Billing cycle ends in ${active.billing_cycle_days_remaining} days`
+                : active.status || "",
+            badge: renderStatusPill(
+              active.is_throttled ? (de ? "Gedrosselt" : "Throttled") : (active.status || "Aktiv"),
+              active.is_throttled ? "neg" : "pos",
+            ),
+            actions: html`
+              <button type="button" class="ha-ui-btn" ?disabled=${cb.refreshing} @click=${cb.onRefresh}>
+                ${cb.refreshing ? (de ? "Lädt…" : "Refreshing…") : (de ? "Aktualisieren" : "Refresh")}
+              </button>
+            `,
+          })}
+
+          <div class="ha-glass-card dr-card">
+            <div class="dr-row-between">
+              <span class="ha-hero-eyebrow">${de ? "Datenvolumen" : "Data Usage"}</span>
+              <strong class="dr-data-left">${formatDataMb(active.data_remaining_mb)} ${de ? "übrig" : "left"}</strong>
+            </div>
+            <div class="dr-progress-track">
+              <progress class=${meterClass} max="100" .value=${pct} aria-label=${de ? "Datenverbrauch" : "Data usage"}></progress>
+            </div>
+            <div class="dr-progress-meta">
+              <span>${formatDataMb(active.data_used_mb)} ${de ? "verbraucht" : "used"} (${fmtPercent(pct / 100)})</span>
+              <span>${formatDataMb(active.data_total_mb)} ${de ? "gesamt" : "total"}</span>
+            </div>
           </div>
-        `
-      : nothing}
-    ${renderHeroCard({
-      eyebrow: `${contract.brand || "Drillisch"}${contract.phone_number ? ` • ${contract.phone_number}` : ""}`,
-      value: contract.tariff_name || contract.entry_title,
-      subtitle: contract.billing_cycle_days_remaining != null
-        ? de
-          ? `Abrechnungszeitraum endet in ${contract.billing_cycle_days_remaining} Tagen`
-          : `Billing cycle ends in ${contract.billing_cycle_days_remaining} days`
-        : contract.status || "",
-      badge: renderStatusPill(
-        contract.is_throttled ? (de ? "Gedrosselt" : "Throttled") : (contract.status || "Aktiv"),
-        contract.is_throttled ? "neg" : "pos",
-      ),
-      actions: html`
-        <button type="button" class="ha-ui-btn" ?disabled=${cb.refreshing} @click=${cb.onRefresh}>
-          ${cb.refreshing ? (de ? "Lädt…" : "Refreshing…") : (de ? "Aktualisieren" : "Refresh")}
-        </button>
-      `,
-    })}
 
-    <div class="ha-glass-card" style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px">
-        <span class="ha-hero-eyebrow">${de ? "Datenvolumen" : "Data Usage"}</span>
-        <strong style="font-size:1rem">${fmtData(contract.data_remaining_mb)} ${de ? "übrig" : "left"}</strong>
-      </div>
-      <div style="height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden;border:1px solid var(--ha-ui-glass-border)">
-        <div style=${`height:100%;width:${pct}%;background:${barColor};border-radius:999px;transition:width 260ms ease`}></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);margin-top:6px">
-        <span>${fmtData(contract.data_used_mb)} ${de ? "verbraucht" : "used"} (${pct.toFixed(0)}%)</span>
-        <span>${fmtData(contract.data_total_mb)} ${de ? "gesamt" : "total"}</span>
-      </div>
-    </div>
+          <div class="dr-kpi-grid">
+            <div class="ha-glass-card dr-kpi-card">
+              <div class="ha-hero-eyebrow">${de ? "Monatlich" : "Monthly"}</div>
+              <strong class="dr-kpi-val">${formatEur(active.monthly_cost_eur)}</strong>
+            </div>
+            <div class="ha-glass-card dr-kpi-card">
+              <div class="ha-hero-eyebrow">${de ? "Zusatzkosten" : "Extra Costs"}</div>
+              <strong class="dr-kpi-val ${(active.extra_costs_eur ?? 0) > 0 ? "is-warn" : ""}">
+                ${formatEur(active.extra_costs_eur)}
+              </strong>
+            </div>
+            <div class="ha-glass-card dr-kpi-card">
+              <div class="ha-hero-eyebrow">${de ? "Guthaben / Saldo" : "Balance"}</div>
+              <strong class="dr-kpi-val">${formatEur(active.account_balance_eur)}</strong>
+            </div>
+          </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px">
-      <div class="ha-glass-card" style="padding:12px 14px">
-        <div class="ha-hero-eyebrow">${de ? "Monatlich" : "Monthly"}</div>
-        <strong style="font-size:1.15rem">${fmtEur(contract.monthly_cost_eur)}</strong>
-      </div>
-      <div class="ha-glass-card" style="padding:12px 14px">
-        <div class="ha-hero-eyebrow">${de ? "Zusatzkosten" : "Extra Costs"}</div>
-        <strong style="font-size:1.15rem;color:${(contract.extra_costs_eur ?? 0) > 0 ? "var(--warn)" : "inherit"}">${fmtEur(contract.extra_costs_eur)}</strong>
-      </div>
-      <div class="ha-glass-card" style="padding:12px 14px">
-        <div class="ha-hero-eyebrow">${de ? "Guthaben / Saldo" : "Balance"}</div>
-        <strong style="font-size:1.15rem">${fmtEur(contract.account_balance_eur)}</strong>
-      </div>
-    </div>
+          <div class="ha-glass-card dr-card">
+            <div class="ha-hero-eyebrow dr-card-eyebrow">${de ? "Vertrag & Tarif" : "Contract & Tariff"}</div>
+            ${kvRow(de ? "Netz" : "Network", active.network)}
+            ${kvRow(de ? "Abrechnung" : "Billing", active.billing_type)}
+            ${kvRow(de ? "Vertragsbeginn" : "Contract Start", active.contract_start)}
+            ${kvRow(de ? "Vertragsende" : "Contract End", active.contract_end)}
+            ${kvRow(de ? "Mindestlaufzeit" : "Min. Term", active.min_contract_term)}
+            ${kvRow(de ? "Kündigungsfrist" : "Notice Period", active.notice_period)}
+            ${kvRow(de ? "Letzte Rechnung" : "Last Invoice", active.last_invoice_date)}
+          </div>
 
-    <div class="ha-glass-card" style="margin-bottom:12px">
-      <div class="ha-hero-eyebrow" style="margin-bottom:6px">${de ? "Vertrag & Tarif" : "Contract & Tariff"}</div>
-      ${kvRow(de ? "Netz" : "Network", contract.network)}
-      ${kvRow(de ? "Abrechnung" : "Billing", contract.billing_type)}
-      ${kvRow(de ? "Vertragsbeginn" : "Contract Start", contract.contract_start)}
-      ${kvRow(de ? "Vertragsende" : "Contract End", contract.contract_end)}
-      ${kvRow(de ? "Mindestlaufzeit" : "Min. Term", contract.min_contract_term)}
-      ${kvRow(de ? "Kündigungsfrist" : "Notice Period", contract.notice_period)}
-      ${kvRow(de ? "Letzte Rechnung" : "Last Invoice", contract.last_invoice_date)}
-    </div>
-
-    <div class="ha-glass-card" style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <span class="ha-hero-eyebrow">${de ? "SIM & Zugangsdaten (Live-only)" : "SIM & Credentials (Live-only)"}</span>
-        ${cb.secrets
-          ? html`<button type="button" class="ha-ui-btn" style="min-height:36px;padding:4px 10px;font-size:0.76rem" @click=${cb.onHideSecrets}>${de ? "Verbergen" : "Hide"}</button>`
-          : html`<button type="button" class="ha-ui-btn" style="min-height:36px;padding:4px 10px;font-size:0.76rem" ?disabled=${cb.secretsLoading} @click=${() => cb.onRevealSecrets(contract.entry_id, contract.contract_id)}>${cb.secretsLoading ? "…" : de ? "PIN/PUK anzeigen" : "Reveal PIN/PUK"}</button>`}
-      </div>
-      ${kvRow(de ? "SIM-Typ" : "SIM Type", contract.sim_type)}
-      ${kvRow(de ? "eSIM-Status" : "eSIM Status", contract.esim_status)}
-      ${cb.secrets
-        ? html`
-            ${kvRow(de ? "Kundennummer" : "Customer #", cb.secrets.customer_number)}
-            ${kvRow(de ? "SIM-Nummer" : "SIM #", cb.secrets.sim_number)}
-            ${kvRow("PIN 1", cb.secrets.pin1)}
-            ${kvRow("PUK 1", cb.secrets.puk1)}
-            ${kvRow("PIN 2", cb.secrets.pin2)}
-            ${kvRow("PUK 2", cb.secrets.puk2)}
-          `
-        : html`<div style="font-size:0.76rem;color:var(--muted)">${de ? "Sensible Daten werden nie im Offline-Cache gespeichert." : "Sensitive fields are never stored in offline cache."}</div>`}
-    </div>
-  `;
+          <div class="ha-glass-card dr-card">
+            <div class="dr-row-center">
+              <span class="ha-hero-eyebrow">${de ? "SIM & Zugangsdaten (Live-only)" : "SIM & Credentials (Live-only)"}</span>
+              ${cb.secrets
+                ? html`<button type="button" class="ha-ui-btn dr-btn-sm" @click=${cb.onHideSecrets}>${de ? "Verbergen" : "Hide"}</button>`
+                : html`<button type="button" class="ha-ui-btn dr-btn-sm" ?disabled=${cb.secretsLoading} @click=${() => cb.onRevealSecrets(active.entry_id, active.contract_id)}>${cb.secretsLoading ? "…" : de ? "PIN/PUK anzeigen" : "Reveal PIN/PUK"}</button>`}
+            </div>
+            ${kvRow(de ? "SIM-Typ" : "SIM Type", active.sim_type)}
+            ${kvRow(de ? "eSIM-Status" : "eSIM Status", active.esim_status)}
+            ${cb.secrets
+              ? html`
+                  ${kvRow(de ? "Kundennummer" : "Customer #", cb.secrets.customer_number)}
+                  ${kvRow(de ? "SIM-Nummer" : "SIM #", cb.secrets.sim_number)}
+                  ${kvRow("PIN 1", cb.secrets.pin1)}
+                  ${kvRow("PUK 1", cb.secrets.puk1)}
+                  ${kvRow("PIN 2", cb.secrets.pin2)}
+                  ${kvRow("PUK 2", cb.secrets.puk2)}
+                `
+              : html`<div class="dr-muted-note">${de ? "Sensible Daten werden nie im Offline-Cache gespeichert." : "Sensitive fields are never stored in offline cache."}</div>`}
+          </div>
+        `;
+      },
+    },
+  )}`;
 }
 
 export function renderModernPortalPage(cb: ModernViewCallbacks): TemplateResult {
   const { de } = cb;
   return html`
-    <div class="ha-subtabs" role="tablist" style="margin-bottom:10px">
+    <div class="ha-subtabs dr-subtabs" role="tablist">
       ${cb.portalPages.map(
         (pg) => html`
           <button
@@ -248,33 +259,33 @@ export function renderModernPortalPage(cb: ModernViewCallbacks): TemplateResult 
       )}
     </div>
     ${cb.pageLoading
-      ? html`<div class="ha-glass-card" style="padding:18px;font-size:0.84rem;color:var(--muted)">${de ? "Lade Portal-Seite…" : "Loading portal page…"}</div>`
+      ? html`<div class="ha-glass-card dr-loading-card">${de ? "Lade Portal-Seite…" : "Loading portal page…"}</div>`
       : !cb.pageAst || !cb.pageAst.sections.length
         ? html`
-            <div class="ha-glass-card" style="padding:18px">
-              <div style="font-weight:600;margin-bottom:6px">${de ? "Ansicht nicht automatisch konvertierbar" : "Page could not be auto-converted"}</div>
+            <div class="ha-glass-card dr-card-pad">
+              <div class="dr-card-title">${de ? "Ansicht nicht automatisch konvertierbar" : "Page could not be auto-converted"}</div>
               <button type="button" class="ha-ui-btn primary" @click=${cb.onSwitchOfficial}>
                 ${de ? "Im Official-Portal öffnen" : "Open in Official Portal"}
               </button>
             </div>
           `
         : html`
-            ${cb.pageAst.alerts.map((a) => html`<div class="ha-glass-card" style="padding:10px 14px;margin-bottom:10px;font-size:0.82rem;color:var(--warn)">${a}</div>`)}
+            ${cb.pageAst.alerts.map((a) => html`<div class="ha-glass-card dr-alert-card">${a}</div>`)}
             ${cb.pageAst.sections.map(
               (sec) => html`
-                <div class="ha-glass-card" style="margin-bottom:12px">
-                  <div class="ha-hero-eyebrow" style="margin-bottom:6px">${sec.title}</div>
+                <div class="ha-glass-card dr-card">
+                  <div class="ha-hero-eyebrow dr-card-eyebrow">${sec.title}</div>
                   ${sec.kv.map((p) => kvRow(p.label, p.value))}
-                  ${sec.items.map((item) => html`<p style="margin:6px 0;font-size:0.84rem;line-height:1.45">${item}</p>`)}
+                  ${sec.items.map((item) => html`<p class="dr-item-copy">${item}</p>`)}
                   ${sec.tables.map(
                     (tbl) => html`
-                      <div style="overflow-x:auto;margin-top:8px">
-                        <table style="width:100%;border-collapse:collapse;font-size:0.8rem">
+                      <div class="dr-table-wrap">
+                        <table class="dr-table">
                           ${tbl.headers.length
-                            ? html`<thead><tr>${tbl.headers.map((h) => html`<th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--ha-ui-glass-border);color:var(--muted)">${h}</th>`)}</tr></thead>`
+                            ? html`<thead><tr>${tbl.headers.map((h) => html`<th>${h}</th>`)}</tr></thead>`
                             : nothing}
                           <tbody>
-                            ${tbl.rows.map((r) => html`<tr>${r.map((c) => html`<td style="padding:6px 8px;border-bottom:1px solid var(--ha-ui-glass-border)">${c}</td>`)}</tr>`)}
+                            ${tbl.rows.map((r) => html`<tr>${r.map((c) => html`<td>${c}</td>`)}</tr>`)}
                           </tbody>
                         </table>
                       </div>
@@ -285,8 +296,8 @@ export function renderModernPortalPage(cb: ModernViewCallbacks): TemplateResult 
             )}
             ${cb.pageAst.has_forms
               ? html`
-                  <div class="ha-glass-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                    <span style="font-size:0.8rem;color:var(--muted)">${de ? "Interaktive Formulare sind im Official-Modus verfügbar." : "Interactive forms are available in Official mode."}</span>
+                  <div class="ha-glass-card dr-forms-note">
+                    <span class="dr-forms-copy">${de ? "Interaktive Formulare sind im Official-Modus verfügbar." : "Interactive forms are available in Official mode."}</span>
                     <button type="button" class="ha-ui-btn" @click=${cb.onSwitchOfficial}>Official</button>
                   </div>
                 `

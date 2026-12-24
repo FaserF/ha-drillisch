@@ -6,12 +6,13 @@
   "scripts": {
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "build": "vite build -c vite.panel.config.ts"
   },
   "dependencies": {
-    "@faserf/ha-ui": "^8.0.6"
+    "@faserf/ha-ui": "^10.0.0"
   },
   "devDependencies": {
-    "@faserf/toolchain": "^8.0.6"
+    "@faserf/toolchain": "^10.0.0"
   }
 }

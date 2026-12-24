@@ -1,0 +1,64 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "is_throttled": {
+        "default": "mdi:speedometer-slow",
+        "state": {
+          "off": "mdi:speedometer"
+        }
+      },
+      "session_active": {
+        "default": "mdi:shield-check-outline",
+        "state": {
+          "off": "mdi:shield-off-outline"
+        }
+      },
+      "auto_2fa_enabled": {
+        "default": "mdi:two-factor-authentication"
+      },
+      "night_pause_active": {
+        "default": "mdi:weather-night"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    },
+    "sensor": {
+      "data_remaining": {
+        "default": "mdi:database-arrow-down-outline"
+      },
+      "data_used": {
+        "default": "mdi:database-arrow-up-outline"
+      },
+      "data_total": {
+        "default": "mdi:database-outline"
+      },
+      "data_usage_percent": {
+        "default": "mdi:percent-outline"
+      },
+      "contract": {
+        "default": "mdi:file-document-outline"
+      },
+      "billing_cycle_days_remaining": {
+        "default": "mdi:calendar-clock"
+      },
+      "monthly_cost": {
+        "default": "mdi:currency-eur"
+      },
+      "extra_costs": {
+        "default": "mdi:cash-plus"
+      },
+      "account_balance": {
+        "default": "mdi:wallet-outline"
+      },
+      "data_used_last_month": {
+        "default": "mdi:history"
+      },
+      "last_invoice": {
+        "default": "mdi:receipt-text-outline"
+      }
+    }
+  }
+}

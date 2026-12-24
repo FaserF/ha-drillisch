@@ -7,6 +7,7 @@ import {
   type HaPanelTabDef,
   type HaRepoMeta,
 } from "@faserf/ha-ui";
+import { drillischPanelStyles } from "./styles/panel-styles";
 import {
   renderModernDashboard,
   renderModernPortalPage,
@@ -35,7 +36,7 @@ interface DrillischPortalInfo {
 
 @customElement("drillisch-panel")
 export class DrillischPanel extends HaPanelBase {
-  static styles = [...HaPanelBase.baseStyles];
+  static styles = [...HaPanelBase.baseStyles, drillischPanelStyles];
 
   @state() private _uiMode: UiMode = "modern";
   @state() private _portalEntries: DrillischPortalEntry[] = [];
@@ -234,8 +235,8 @@ export class DrillischPanel extends HaPanelBase {
 
   private _renderModeSwitch() {
     return html`
-      <div class="ha-cfg-appearance-bar" style="margin-bottom:12px">
-        <span style="font-size:0.8rem;font-weight:600">${this.isGerman ? "Design" : "View Mode"}</span>
+      <div class="ha-cfg-appearance-bar dr-mode-bar">
+        <span class="dr-mode-label">${this.isGerman ? "Design" : "View Mode"}</span>
         <div class="ha-cfg-pills">
           <button
             type="button"
@@ -259,6 +260,7 @@ export class DrillischPanel extends HaPanelBase {
   private _modernCallbacks() {
     return {
       de: this.isGerman,
+      loading: this._contractsLoading,
       offlineAt: this._offlineAt,
       refreshing: this._refreshing,
       secrets: this._secrets,
@@ -288,8 +290,8 @@ export class DrillischPanel extends HaPanelBase {
     if (!active) {
       return html`
         ${this._renderModeSwitch()}
-        <div class="ha-glass-card" style="padding:16px">
-          <div style="font-size:0.9rem;font-weight:600">
+        <div class="ha-glass-card dr-portal-card">
+          <div class="dr-portal-empty">
             ${de ? "Kein Servicewelt-Portal verfügbar" : "No Servicewelt portal available"}
           </div>
         </div>
@@ -298,15 +300,14 @@ export class DrillischPanel extends HaPanelBase {
 
     return html`
       ${this._renderModeSwitch()}
-      <div class="ha-glass-card" style="padding:0;overflow:hidden;margin-bottom:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--ha-ui-glass-border)">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="ha-hero-eyebrow" style="margin:0">${active.brand || "Servicewelt"}</span>
+      <div class="ha-glass-card dr-iframe-shell">
+        <div class="dr-iframe-header">
+          <div class="dr-iframe-meta">
+            <span class="ha-hero-eyebrow dr-card-eyebrow-zero">${active.brand || "Servicewelt"}</span>
             ${this._portalEntries.length > 1
               ? html`
                   <select
-                    class="ha-cfg-select"
-                    style="width:auto;min-height:36px;padding:4px 10px"
+                    class="ha-cfg-select dr-entry-select"
                     .value=${active.entry_id}
                     @change=${(e: Event) => {
                       this._selectedPortalEntryId = (e.target as HTMLSelectElement).value;
@@ -318,20 +319,20 @@ export class DrillischPanel extends HaPanelBase {
                 `
               : nothing}
           </div>
-          <div style="display:flex;gap:6px">
-            <button type="button" class="ha-ui-btn" style="min-height:36px;padding:4px 10px;font-size:0.78rem" @click=${() => (this._iframeKey += 1)}>
+          <div class="dr-actions-tight">
+            <button type="button" class="ha-ui-btn dr-btn-sm" @click=${() => (this._iframeKey += 1)}>
               ${de ? "Neu laden" : "Reload"}
             </button>
-            <a class="ha-ui-btn" style="min-height:36px;padding:4px 10px;font-size:0.78rem" href=${active.portal_url} target="_blank" rel="noopener noreferrer">
+            <a class="ha-ui-btn dr-btn-sm" href=${active.portal_url} target="_blank" rel="noopener noreferrer">
               ${de ? "Öffnen ↗" : "Open ↗"}
             </a>
           </div>
         </div>
         <iframe
+          class="dr-iframe"
           data-iframe-key=${this._iframeKey}
           src=${`${active.portal_url}${active.portal_url.includes("?") ? "&" : "?"}_r=${this._iframeKey}`}
           title=${active.title || "Drillisch Servicewelt"}
-          style="display:block;width:100%;height:70dvh;min-height:460px;border:0;background:var(--surface)"
           sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
         ></iframe>
       </div>
