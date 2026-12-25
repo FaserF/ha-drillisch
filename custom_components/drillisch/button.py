@@ -18,14 +18,22 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Drillisch refresh buttons for each contract."""
+    """Set up Drillisch refresh buttons for each contract (supports deferred refresh)."""
     coordinator: DrillischDataUpdateCoordinator = entry.runtime_data
-    async_add_entities(
-        [
+    added_ids: set[str] = set()
+
+    def _async_add_new_entities() -> None:
+        new_entities = [
             DrillischRefreshButton(coordinator, entry, contract_id)
             for contract_id in (coordinator.data or {})
+            if contract_id not in added_ids
         ]
-    )
+        if new_entities:
+            added_ids.update(entity._contract_id for entity in new_entities)
+            async_add_entities(new_entities)
+
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DrillischRefreshButton(

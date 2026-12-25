@@ -332,7 +332,7 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
             raise
 
 
-def _register_self_update_entity(
+async def _async_register_self_update_entity(
     hass: Any,
     entry: Any,
     async_add_entities: Any,
@@ -356,13 +356,27 @@ def _register_self_update_entity(
         )
         return False
     hass.data[flag_key] = True
-    entity = FaserFIntegrationSelfUpdateEntity(
-        hass,
-        entry,
-        owner_repo=owner_repo,
-        component_dir=component_dir,
-        manifest=manifest,
-    )
+    if hasattr(hass, "async_add_executor_job"):
+        import inspect
+
+        maybe = hass.async_add_executor_job(
+            lambda: FaserFIntegrationSelfUpdateEntity(
+                hass,
+                entry,
+                owner_repo=owner_repo,
+                component_dir=component_dir,
+                manifest=manifest,
+            )
+        )
+        entity = await maybe if inspect.isawaitable(maybe) else maybe
+    else:
+        entity = FaserFIntegrationSelfUpdateEntity(
+            hass,
+            entry,
+            owner_repo=owner_repo,
+            component_dir=component_dir,
+            manifest=manifest,
+        )
     async_add_entities([entity])
     return True
 
@@ -406,7 +420,7 @@ async def async_setup_self_update(
     ):
 
         async def _async_deferred_setup(_event: Any = None) -> None:
-            _register_self_update_entity(
+            await _async_register_self_update_entity(
                 hass,
                 entry,
                 async_add_entities,
@@ -423,7 +437,7 @@ async def async_setup_self_update(
             entry.async_on_unload(unsub)
         return False
 
-    return _register_self_update_entity(
+    return await _async_register_self_update_entity(
         hass,
         entry,
         async_add_entities,

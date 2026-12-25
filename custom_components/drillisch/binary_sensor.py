@@ -74,14 +74,27 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Drillisch binary sensors from a config entry."""
+    """Set up Drillisch binary sensors from a config entry (supports deferred refresh)."""
     coordinator: DrillischDataUpdateCoordinator = entry.runtime_data
-    entities = [
-        DrillischBinarySensorEntity(coordinator, entry, contract_id, description)
-        for contract_id in (coordinator.data or {})
-        for description in BINARY_SENSOR_DESCRIPTIONS
-    ]
-    async_add_entities(entities)
+    added_keys: set[tuple[str, str]] = set()
+
+    def _async_add_new_entities() -> None:
+        new_entities: list[DrillischBinarySensorEntity] = []
+        for contract_id in coordinator.data or {}:
+            for description in BINARY_SENSOR_DESCRIPTIONS:
+                key = (contract_id, description.key)
+                if key not in added_keys:
+                    added_keys.add(key)
+                    new_entities.append(
+                        DrillischBinarySensorEntity(
+                            coordinator, entry, contract_id, description
+                        )
+                    )
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _async_add_new_entities()
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_new_entities))
 
 
 class DrillischBinarySensorEntity(

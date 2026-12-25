@@ -102,6 +102,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) ->
             jitter = 1.0 + (hash(entry.entry_id) % 140) / 10.0
             await asyncio.sleep(jitter)
         await coordinator.async_refresh()
+        if not coordinator.last_update_success:
+            _LOGGER.warning(
+                "Initial deferred Drillisch refresh failed for %s: %s",
+                entry.entry_id,
+                coordinator.last_exception,
+            )
         if enable_extended_poll and coordinator.data:
             await coordinator.async_refresh_extended()
 
