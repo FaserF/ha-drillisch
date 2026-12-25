@@ -10,9 +10,9 @@
     "build": "vite build -c vite.panel.config.ts"
   },
   "dependencies": {
-    "@faserf/ha-ui": "^10.0.0"
+    "@faserf/ha-ui": "^11.0.0"
   },
   "devDependencies": {
-    "@faserf/toolchain": "^10.0.0"
+    "@faserf/toolchain": "^11.0.0"
   }
 }

@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=ha-drillisch&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=ha-drillisch%20repository.&descAlignY=68&descSize=18" alt="ha-drillisch Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-drillisch" alt="ha-drillisch Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # ha-drillisch
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-drillisch/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-drillisch/latest/drillisch.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-drillisch/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-drillisch?style=flat-square)](https://github.com/FaserF/ha-drillisch/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-drillisch.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ ha-drillisch repository.
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-drillisch/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-drillisch/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-drillisch/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-drillisch/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-drillisch/](https://faserf.github.io/ha-drillisch/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-drillisch/](https://faserf.github.io/ha-drillisch/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-drillisch/security/)
 <!-- readme:docs-end -->

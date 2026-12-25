@@ -255,13 +255,16 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
 
     async def async_will_remove_from_hass(self) -> None:
         if callable(self._unsub_interval):
-            self._unsub_interval()
+            unsub_interval = self._unsub_interval
             self._unsub_interval = None
+            unsub_interval()
         if callable(self._unsub_start):
-            self._unsub_start()
+            unsub_start = self._unsub_start
             self._unsub_start = None
+            unsub_start()
 
     async def _async_refresh_callback(self, _now: Any = None) -> None:
+        self._unsub_start = None
         await self.async_update()
         self.async_write_ha_state()
 
@@ -332,7 +335,7 @@ class FaserFIntegrationSelfUpdateEntity(UpdateEntity):
             raise
 
 
-async def _async_register_self_update_entity(
+def _register_self_update_entity(
     hass: Any,
     entry: Any,
     async_add_entities: Any,
@@ -356,27 +359,13 @@ async def _async_register_self_update_entity(
         )
         return False
     hass.data[flag_key] = True
-    if hasattr(hass, "async_add_executor_job"):
-        import inspect
-
-        maybe = hass.async_add_executor_job(
-            lambda: FaserFIntegrationSelfUpdateEntity(
-                hass,
-                entry,
-                owner_repo=owner_repo,
-                component_dir=component_dir,
-                manifest=manifest,
-            )
-        )
-        entity = await maybe if inspect.isawaitable(maybe) else maybe
-    else:
-        entity = FaserFIntegrationSelfUpdateEntity(
-            hass,
-            entry,
-            owner_repo=owner_repo,
-            component_dir=component_dir,
-            manifest=manifest,
-        )
+    entity = FaserFIntegrationSelfUpdateEntity(
+        hass,
+        entry,
+        owner_repo=owner_repo,
+        component_dir=component_dir,
+        manifest=manifest,
+    )
     async_add_entities([entity])
     return True
 
@@ -419,8 +408,12 @@ async def async_setup_self_update(
         and hasattr(hass, "bus")
     ):
 
+        started_fired = False
+
         async def _async_deferred_setup(_event: Any = None) -> None:
-            await _async_register_self_update_entity(
+            nonlocal started_fired
+            started_fired = True
+            _register_self_update_entity(
                 hass,
                 entry,
                 async_add_entities,
@@ -434,10 +427,15 @@ async def async_setup_self_update(
             EVENT_HOMEASSISTANT_STARTED, _async_deferred_setup
         )
         if hasattr(entry, "async_on_unload") and callable(unsub):
-            entry.async_on_unload(unsub)
+
+            def _safe_unsub_start() -> None:
+                if not started_fired:
+                    unsub()
+
+            entry.async_on_unload(_safe_unsub_start)
         return False
 
-    return await _async_register_self_update_entity(
+    return _register_self_update_entity(
         hass,
         entry,
         async_add_entities,
