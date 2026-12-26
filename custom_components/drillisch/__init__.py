@@ -28,6 +28,7 @@ from .const import (
 )
 from .coordinator import DrillischDataUpdateCoordinator
 from .frontend.panel import async_setup_panel
+from .pii_migration import async_sanitize_entry_and_registry
 from .portal_proxy import async_register_portal_panel, async_remove_portal_panel
 from .standalone_pwa import async_register_standalone_pwa
 from .ws_api import async_register_ws_api
@@ -47,6 +48,7 @@ type DrillischConfigEntry = ConfigEntry[DrillischDataUpdateCoordinator]
 
 async def async_setup_entry(hass: HomeAssistant, entry: DrillischConfigEntry) -> bool:
     """Set up Drillisch Servicewelt from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "Drillisch")
     brand = str(entry.data.get(CONF_BRAND, DEFAULT_BRAND))
     base_url = str(
         entry.data.get(CONF_BASE_URL)
