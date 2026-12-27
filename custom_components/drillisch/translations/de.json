@@ -10,6 +10,13 @@
           "username": "Benutzername / Rufnummer",
           "password": "Passwort",
           "totp_secret": "2FA-Einrichtungsschlüssel / Seed (Base32, NICHT der 6-stellige Code – optional)"
+        },
+        "data_description": {
+          "brand": "Mobilfunk-Marke (z. B. winSIM, sim.de, handyvertrag.de).",
+          "base_url": "Eigene Servicewelt-URL (nur für benutzerdefinierten Anbieter).",
+          "username": "Benutzername für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "totp_secret": "Optionaler Base32-2FA-Setup-Key (nicht der 6-stellige Code) für automatische Logins."
         }
       },
       "2fa": {
@@ -18,6 +25,10 @@
         "data": {
           "totp_code": "6-stelliger TOTP-Code",
           "backup_code": "Einmal-Code (optional)"
+        },
+        "data_description": {
+          "totp_code": "Aktueller 6-stelliger Authenticator-Code für die 2FA-Anmeldung.",
+          "backup_code": "Optionaler Einmal-Wiederherstellungscode für 2FA."
         }
       },
       "reauth_confirm": {
@@ -26,6 +37,10 @@
         "data": {
           "password": "Passwort",
           "totp_secret": "TOTP-Secret (Base32, optional)"
+        },
+        "data_description": {
+          "password": "Kontopasswort (sicher gespeichert).",
+          "totp_secret": "Optionaler Base32-2FA-Setup-Key (nicht der 6-stellige Code) für automatische Logins."
         }
       },
       "reconfigure": {
@@ -37,6 +52,13 @@
           "username": "Benutzername / Rufnummer",
           "password": "Passwort",
           "totp_secret": "TOTP-Secret (Base32, optional)"
+        },
+        "data_description": {
+          "brand": "Mobilfunk-Marke (z. B. winSIM, sim.de, handyvertrag.de).",
+          "base_url": "Eigene Servicewelt-URL (nur für benutzerdefinierten Anbieter).",
+          "username": "Benutzername für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "totp_secret": "Optionaler Base32-2FA-Setup-Key (nicht der 6-stellige Code) für automatische Logins."
         }
       },
       "privacy": {
@@ -46,6 +68,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du die Datenverarbeitung dieser Integration geprüft hast.",
+          "sentinel_issues_opt_in": "Optional bereinigte Fehler- und Diagnoseberichte mit HA Sentinel teilen.",
+          "sentinel_analytics_opt_in": "Optional anonyme Nutzungszähler mit HA Sentinel teilen."
         }
       }
     },
@@ -95,8 +122,19 @@
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionales GitHub Personal Access Token zur Erhöhung der API-Limits für Update-Prüfungen."
             }
           }
+        },
+        "data_description": {
+          "scan_interval_hours": "Abfrageintervall in Stunden mit ±15m Jitter (Standard: 24h).",
+          "enable_extended_poll": "Selten geänderte Daten (Rechnungen, Tarifdetails) separat in längerem Intervall abrufen.",
+          "extended_poll_days": "Tage zwischen erweiterten Abfragen für Rechnungen und Tarifdetails (Standard: 30).",
+          "night_pause": "Automatische Abfragen nachts (23:00–06:00 Uhr) gegen Rate-Limits pausieren.",
+          "enable_portal_panel": "Das eingebettete Servicewelt-Panel in der Seitenleiste anzeigen.",
+          "default_panel_path": "Startseite im eingebetteten Servicewelt-Panel."
         }
       }
     }

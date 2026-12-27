@@ -10,6 +10,13 @@
           "username": "Username / Phone number",
           "password": "Password",
           "totp_secret": "2FA Setup Key / Seed (Base32, NOT the 6-digit code — optional)"
+        },
+        "data_description": {
+          "brand": "Mobile carrier brand preset (e.g. winSIM, sim.de, handyvertrag.de).",
+          "base_url": "Custom Servicewelt portal URL (only required for Custom brand).",
+          "username": "Account username used for login.",
+          "password": "Account password (stored securely).",
+          "totp_secret": "Optional Base32 2FA setup seed (not the 6-digit code) for automatic logins."
         }
       },
       "2fa": {
@@ -18,6 +25,10 @@
         "data": {
           "totp_code": "6-digit TOTP code",
           "backup_code": "Backup code (optional)"
+        },
+        "data_description": {
+          "totp_code": "Current 6-digit authenticator code for one-time 2FA login.",
+          "backup_code": "Optional single-use 2FA recovery code."
         }
       },
       "reauth_confirm": {
@@ -26,6 +37,10 @@
         "data": {
           "password": "Password",
           "totp_secret": "TOTP Secret (Base32, optional)"
+        },
+        "data_description": {
+          "password": "Account password (stored securely).",
+          "totp_secret": "Optional Base32 2FA setup seed (not the 6-digit code) for automatic logins."
         }
       },
       "reconfigure": {
@@ -37,6 +52,13 @@
           "username": "Username / Phone number",
           "password": "Password",
           "totp_secret": "TOTP Secret (Base32, optional)"
+        },
+        "data_description": {
+          "brand": "Mobile carrier brand preset (e.g. winSIM, sim.de, handyvertrag.de).",
+          "base_url": "Custom Servicewelt portal URL (only required for Custom brand).",
+          "username": "Account username used for login.",
+          "password": "Account password (stored securely).",
+          "totp_secret": "Optional Base32 2FA setup seed (not the 6-digit code) for automatic logins."
         }
       },
       "privacy": {
@@ -46,6 +68,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you reviewed how this integration processes data.",
+          "sentinel_issues_opt_in": "Optionally share redacted error and diagnostic reports with HA Sentinel.",
+          "sentinel_analytics_opt_in": "Optionally share anonymous usage counters with HA Sentinel."
         }
       }
     },
@@ -95,8 +122,19 @@
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional GitHub Personal Access Token to raise API rate limits for update checks."
             }
           }
+        },
+        "data_description": {
+          "scan_interval_hours": "Polling interval in hours with random ±15m jitter (default 24h).",
+          "enable_extended_poll": "Fetch rarely changing data (invoices, tariff details) on a separate slow schedule.",
+          "extended_poll_days": "Days between extended polls for invoices and tariff info (default 30).",
+          "night_pause": "Pause automated refreshes overnight (23:00–06:00) to avoid rate limiting.",
+          "enable_portal_panel": "Show the embedded Servicewelt sidebar panel in Home Assistant.",
+          "default_panel_path": "Initial route opened inside the embedded Servicewelt panel."
         }
       }
     }

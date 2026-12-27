@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import inspect
+from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
@@ -70,14 +71,12 @@ async def async_register_ha_panel(
             "about_url": f"/{url_path}?tab=about",
         },
     }
-    try:
+    with suppress(TypeError, ValueError):
         sig = inspect.signature(panel_custom.async_register_panel)
         if not any(
             p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
         ):
             kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-    except (TypeError, ValueError):
-        pass
 
     if url_path in hass.data.get("frontend_panels", {}):
         frontend.async_remove_panel(hass, url_path, warn_if_unknown=False)
