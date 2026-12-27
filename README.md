@@ -1,49 +1,44 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=ha-drillisch&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=ha-drillisch%20repository.&descAlignY=68&descSize=18" alt="ha-drillisch Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-drillisch" alt="ha-drillisch Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # ha-drillisch
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-drillisch/latest/drillisch.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-drillisch/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-drillisch/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-drillisch/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-drillisch/latest/drillisch.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-drillisch/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-drillisch?style=flat-square)](https://github.com/FaserF/ha-drillisch/releases)
-[![License](https://img.shields.io/github/license/FaserF/ha-drillisch.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-drillisch&category=integration)
+[![License](https://img.shields.io/github/license/FaserF/ha-drillisch?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace](https://img.shields.io/badge/HA-Marketplace-blue?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-drillisch&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=drillisch)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-drillisch/)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-drillisch/)
 <!-- ha-marketplace:exclude-end -->
 
 ha-drillisch repository.
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-drillisch/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-drillisch/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-drillisch/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-drillisch/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-drillisch/](https://faserf.github.io/ha-drillisch/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the documentation at **[https://faserf.github.io/ha-drillisch/](https://faserf.github.io/ha-drillisch/)** — configuration guides, usage examples, and troubleshooting.
 
 [🛡️ Security](https://faserf.github.io/ha-drillisch/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## 🏗️ Architecture Overview
+## 🏗️ Overview
 
-ha-drillisch repository. (`v0.1.0`)
+ha-drillisch repository.
 
-- **Type:** `ha-integration`
-- **Repository:** `https://github.com/FaserF/ha-drillisch`
-- **HA Domain:** `drillisch` (`cloud_polling`)
+- **Home Assistant Domain:** `drillisch` (`cloud_polling`)
 
 ## 📋 Prerequisites
 
@@ -52,7 +47,7 @@ ha-drillisch repository. (`v0.1.0`)
 
 ## 🚀 Quickstart
 
-1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/drillisch` into your HA `/config/custom_components/`.
+1. Install via **Home Assistant Marketplace** or copy `custom_components/drillisch` into your HA `/config/custom_components/`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration** and select **Drillisch Servicewelt**.
 
@@ -77,9 +72,9 @@ ha-drillisch repository. (`v0.1.0`)
 | `enable_portal_panel` | `options:init` | `option` | Show embedded Servicewelt sidebar panel (Ingress-style) |
 | `default_panel_path` | `options:init` | `option` | Default start page in embedded Servicewelt panel |
 
-## 🔗 Automatic FaserF Ecosystem Connectors
+## 🔌 Integrations & Protocols
 
-| Connector | Protocol | Integration |
+| Integration | Protocol | Description |
 | :--- | :--- | :--- |
 | **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
@@ -130,14 +125,6 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-drillisch/issues).
