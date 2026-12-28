@@ -140,8 +140,8 @@ class DrillischPortalProxyView(HomeAssistantView):
                 charset="utf-8",
             )
         except DrillischError as err:
-            _LOGGER.debug("Portal proxy error: %s", err)
-            return web.Response(status=502, text=str(err))
+            _LOGGER.warning("Portal proxy error: %s", err)
+            return web.Response(status=502, text="Upstream portal request failed.")
 
         proxy_base = f"{PORTAL_PROXY_URL_PREFIX}/{entry_id}/{token}"
         headers: dict[str, str] = {}
